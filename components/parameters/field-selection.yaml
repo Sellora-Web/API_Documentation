@@ -8,6 +8,7 @@ fields:
       enum:
       - transactionId
       - orderId
+      - paymentMethod
       - status
       - amountMinor
       - currency

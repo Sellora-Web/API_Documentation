@@ -23,6 +23,19 @@ Page:
   - size
   - totalElements
   - totalPages
+FieldError:
+  type: object
+  additionalProperties: false
+  properties:
+    field:
+      type: string
+      example: email
+    message:
+      type: string
+      example: Must be a valid email address.
+  required:
+  - field
+  - message
 Error:
   type: object
   additionalProperties: false
@@ -33,6 +46,11 @@ Error:
     message:
       type: string
       example: Check the request parameters.
+    fieldErrors:
+      type: array
+      description: Optional field-level validation errors for form display on 400/422 responses.
+      items:
+        $ref: ./common.yaml#/FieldError
   required:
   - code
   - message

@@ -11,6 +11,12 @@ status:
     - failed
     - under_review
   description: Filter by payment state.
+paymentMethod:
+  name: paymentMethod
+  in: query
+  schema:
+    $ref: ../schemas/payment.yaml#/PaymentMethod
+  description: Filter by payment method (qr or cod).
 from:
   name: from
   in: query

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Sellora | API contracts
-  version: 0.2.0
-  description: Design review draft for QR payments, notifications and customer chat. Examples use synthetic
-    identifiers.
+  version: 0.3.0
+  description: Design review draft for COD and QR payments, notifications and customer chat. Examples use
+    synthetic identifiers.
 tags:
 - name: Payments
 - name: Notifications

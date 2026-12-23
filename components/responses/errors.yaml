@@ -7,6 +7,9 @@ E400:
       example:
         code: error_400
         message: Malformed request or invalid query.
+        fieldErrors:
+        - field: size
+          message: Must be between 1 and 100.
 E401:
   description: Authentication or signature verification failed.
   content:
@@ -52,6 +55,9 @@ E422:
       example:
         code: error_422
         message: Business validation failed.
+        fieldErrors:
+        - field: paymentMethod
+          message: QR replacement is not supported for COD payments.
 E503:
   description: Dependency temporarily unavailable.
   content:

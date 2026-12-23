@@ -6,7 +6,7 @@
 
 | No. | Module | Role | HTTP Method | Endpoint | Description | Priority | Dependencies |
 |---:|---|---|---|---|---|---|---|
-| 1 | payment | customer | POST | `/api/v1/customer/payments` | Create an order payment and QR | MVP | M1 identity/store, M2 payable order |
+| 1 | payment | customer | POST | `/api/v1/customer/payments` | Create an order payment (QR or COD) | MVP | M1 identity/store, M2 payable order |
 | 2 | payment | customer | GET | `/api/v1/customer/payments/{paymentId}` | Read payment details and current status | MVP | M1 identity/store, M2 payable order |
 | 3 | payment | customer | POST | `/api/v1/customer/payments/{paymentId}/qr-codes` | Issue a replacement QR | MVP | M1 identity/store, M2 payable order |
 | 4 | payment | customer | GET | `/api/v1/customer/payment-transactions` | List customer payment transactions | MVP | M1 identity/store, M2 payable order |

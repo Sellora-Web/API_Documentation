@@ -1,3 +1,10 @@
+PaymentMethod:
+  type: string
+  description: Supported order payment methods.
+  example: qr
+  enum:
+  - qr
+  - cod
 CreatePayment:
   type: object
   additionalProperties: false
@@ -5,6 +12,9 @@ CreatePayment:
     orderId:
       type: string
       example: ord-204
+    paymentMethod:
+      $ref: ./payment.yaml#/PaymentMethod
+      default: qr
   required:
   - orderId
 Payment:
@@ -18,6 +28,8 @@ Payment:
     orderId:
       type: string
       example: ord-204
+    paymentMethod:
+      $ref: ./payment.yaml#/PaymentMethod
     status:
       type: string
       example: pending
@@ -31,6 +43,7 @@ Payment:
       type: integer
       minimum: 1
       example: 150000
+      description: Integer minor units in the order currency. VND uses 0 decimal places (150000 = 150,000 VND).
     currency:
       type: string
       example: VND
@@ -38,19 +51,19 @@ Payment:
     qrPayload:
       type: string
       example: example-transfer-reference
-      description: Opaque bank QR content. Display only while pending and before expiresAt.
+      description: Opaque bank QR content. Present when paymentMethod is qr while pending and before expiresAt. Omitted for cod.
     expiresAt:
       type: string
       example: '2026-04-15T09:10:00Z'
       format: date-time
+      description: QR expiration timestamp (10 minutes after issuance). Present when paymentMethod is qr. Omitted for cod.
   required:
   - paymentId
   - orderId
+  - paymentMethod
   - status
   - amountMinor
   - currency
-  - qrPayload
-  - expiresAt
 Transaction:
   type: object
   additionalProperties: false
@@ -61,6 +74,8 @@ Transaction:
     orderId:
       type: string
       example: ord-204
+    paymentMethod:
+      $ref: ./payment.yaml#/PaymentMethod
     status:
       type: string
       example: pending
@@ -74,6 +89,7 @@ Transaction:
       type: integer
       minimum: 1
       example: 150000
+      description: Integer minor units in the order currency. VND uses 0 decimal places (150000 = 150,000 VND).
     currency:
       type: string
       example: VND
@@ -84,6 +100,7 @@ Transaction:
   required:
   - transactionId
   - orderId
+  - paymentMethod
   - status
   - amountMinor
   - currency
@@ -140,6 +157,8 @@ TransactionFields:
     orderId:
       type: string
       example: ord-204
+    paymentMethod:
+      $ref: ./payment.yaml#/PaymentMethod
     status:
       type: string
       example: pending
@@ -153,6 +172,7 @@ TransactionFields:
       type: integer
       minimum: 1
       example: 150000
+      description: Integer minor units in the order currency. VND uses 0 decimal places (150000 = 150,000 VND).
     currency:
       type: string
       example: VND
