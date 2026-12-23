@@ -1,0 +1,97 @@
+dashboard:
+  get:
+    tags:
+    - Reports
+    operationId: getSellerDashboard
+    summary: Read seller store dashboard metrics
+    description: Seller only. Scoped to an owned store. Aggregates revenue, order counts, low-stock count and top-selling products within the date range.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: query
+      name: from
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-01T00:00:00Z'
+    - in: query
+      name: to
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-30T23:59:59Z'
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/report.yaml#/SellerDashboard
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+export:
+  get:
+    tags:
+    - Reports
+    operationId: exportSellerReport
+    summary: Export seller report as Excel (.xlsx)
+    description: Seller only. Streams an XLSX workbook generated from authorized store data.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: query
+      name: type
+      required: true
+      schema:
+        type: string
+        enum:
+        - orders
+        - revenue
+        - inventory
+        example: orders
+    - in: query
+      name: from
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-01T00:00:00Z'
+    - in: query
+      name: to
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-30T23:59:59Z'
+    responses:
+      '200':
+        description: XLSX binary stream.
+        content:
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+            schema:
+              type: string
+              format: binary
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

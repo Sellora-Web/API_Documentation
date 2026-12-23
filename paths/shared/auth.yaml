@@ -1,0 +1,18 @@
+auth_logout:
+  post:
+    tags:
+    - Auth
+    operationId: logoutUser
+    summary: Revoke refresh token(s) and sign out
+    description: Authenticated endpoint. Revokes the supplied refresh token, or all active sessions when allSessions is true.
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/LogoutRequest
+    responses:
+      '204':
+        description: Signed out.
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401

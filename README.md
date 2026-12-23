@@ -1,6 +1,6 @@
 # Sellora API documentation
 
-Start with the [Member 3 API inventory](docs/member-3-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The 23 draft operations cover COD and QR bank transfers, inbox notifications, customer chat, human handoff and Messenger/Zalo callbacks.
+Start with the [Member 1 API inventory](docs/member-1-api-list.md) and [Member 3 API inventory](docs/member-3-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The 72 draft operations cover auth, users, stores, catalog & modifiers, reports, COD and QR bank transfers, inbox notifications, customer chat, human handoff and Messenger/Zalo callbacks.
 
 ## Review locally
 

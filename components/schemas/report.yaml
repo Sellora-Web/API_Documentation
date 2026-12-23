@@ -1,0 +1,153 @@
+TopProductMetric:
+  type: object
+  additionalProperties: false
+  properties:
+    productId:
+      type: string
+      example: prd-101
+    name:
+      type: string
+      example: Bun Bo Hue Special
+    unitsSold:
+      type: integer
+      minimum: 0
+      example: 124
+    revenueMinor:
+      type: integer
+      minimum: 0
+      example: 6820000
+  required:
+  - productId
+  - name
+  - unitsSold
+  - revenueMinor
+TopStoreMetric:
+  type: object
+  additionalProperties: false
+  properties:
+    storeId:
+      type: string
+      example: str-101
+    name:
+      type: string
+      example: Bun Bo Co Ba
+    ordersCount:
+      type: integer
+      minimum: 0
+      example: 240
+    gmvMinor:
+      type: integer
+      minimum: 0
+      example: 21600000
+  required:
+  - storeId
+  - name
+  - ordersCount
+  - gmvMinor
+SellerDashboard:
+  type: object
+  additionalProperties: false
+  properties:
+    storeId:
+      type: string
+      example: str-101
+    from:
+      type: string
+      format: date-time
+      example: '2026-04-01T00:00:00Z'
+    to:
+      type: string
+      format: date-time
+      example: '2026-04-30T23:59:59Z'
+    currency:
+      type: string
+      example: VND
+    totalRevenueMinor:
+      type: integer
+      minimum: 0
+      example: 18500000
+    totalOrders:
+      type: integer
+      minimum: 0
+      example: 210
+    completedOrders:
+      type: integer
+      minimum: 0
+      example: 192
+    cancelledOrders:
+      type: integer
+      minimum: 0
+      example: 12
+    lowStockProducts:
+      type: integer
+      minimum: 0
+      example: 3
+    topProducts:
+      type: array
+      items:
+        $ref: ./report.yaml#/TopProductMetric
+  required:
+  - storeId
+  - from
+  - to
+  - currency
+  - totalRevenueMinor
+  - totalOrders
+  - completedOrders
+  - cancelledOrders
+  - lowStockProducts
+  - topProducts
+AdminDashboard:
+  type: object
+  additionalProperties: false
+  properties:
+    from:
+      type: string
+      format: date-time
+      example: '2026-04-01T00:00:00Z'
+    to:
+      type: string
+      format: date-time
+      example: '2026-04-30T23:59:59Z'
+    currency:
+      type: string
+      example: VND
+    totalUsers:
+      type: integer
+      minimum: 0
+      example: 1450
+    totalStores:
+      type: integer
+      minimum: 0
+      example: 32
+    suspendedStores:
+      type: integer
+      minimum: 0
+      example: 2
+    activeStores:
+      type: integer
+      minimum: 0
+      example: 26
+    totalOrders:
+      type: integer
+      minimum: 0
+      example: 3280
+    totalGmvMinor:
+      type: integer
+      minimum: 0
+      example: 295200000
+    topStores:
+      type: array
+      items:
+        $ref: ./report.yaml#/TopStoreMetric
+  required:
+  - from
+  - to
+  - currency
+  - totalUsers
+  - totalStores
+  - suspendedStores
+  - activeStores
+  - totalOrders
+  - totalGmvMinor
+  - topStores

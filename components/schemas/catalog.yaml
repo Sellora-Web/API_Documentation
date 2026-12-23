@@ -1,0 +1,449 @@
+ProductAvailability:
+  type: string
+  example: available
+  enum:
+  - available
+  - out_of_stock
+  - hidden
+  - archived
+ModifierSelectionType:
+  type: string
+  example: SINGLE
+  enum:
+  - SINGLE
+  - MULTIPLE
+Category:
+  type: object
+  additionalProperties: false
+  properties:
+    categoryId:
+      type: string
+      example: cat-101
+    storeId:
+      type: string
+      example: str-101
+    name:
+      type: string
+      example: Noodle Soups
+    description:
+      type: string
+      example: Hot traditional soups served all day.
+    sortOrder:
+      type: integer
+      minimum: 0
+      example: 1
+    active:
+      type: boolean
+      example: true
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:00:00Z'
+  required:
+  - categoryId
+  - storeId
+  - name
+  - sortOrder
+  - active
+  - createdAt
+CreateCategoryRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      example: Noodle Soups
+    description:
+      type: string
+      maxLength: 500
+    sortOrder:
+      type: integer
+      minimum: 0
+      default: 0
+    active:
+      type: boolean
+      default: true
+  required:
+  - name
+UpdateCategoryRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    description:
+      type: string
+      maxLength: 500
+    sortOrder:
+      type: integer
+      minimum: 0
+    active:
+      type: boolean
+CategoryList:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/Category
+  required:
+  - items
+ModifierOption:
+  type: object
+  additionalProperties: false
+  properties:
+    optionId:
+      type: string
+      example: mo-101
+    name:
+      type: string
+      example: Large
+    priceDeltaMinor:
+      type: integer
+      minimum: 0
+      example: 10000
+      description: Extra charge in minor units (VND 0 decimals).
+    available:
+      type: boolean
+      example: true
+    isDefault:
+      type: boolean
+      example: false
+    sortOrder:
+      type: integer
+      minimum: 0
+      example: 1
+  required:
+  - optionId
+  - name
+  - priceDeltaMinor
+  - available
+  - isDefault
+  - sortOrder
+ModifierGroup:
+  type: object
+  additionalProperties: false
+  properties:
+    groupId:
+      type: string
+      example: mg-101
+    name:
+      type: string
+      example: Size
+    selectionType:
+      $ref: ./catalog.yaml#/ModifierSelectionType
+    required:
+      type: boolean
+      example: true
+    minSelect:
+      type: integer
+      minimum: 0
+      example: 1
+    maxSelect:
+      type: integer
+      minimum: 1
+      example: 1
+    sortOrder:
+      type: integer
+      minimum: 0
+      example: 1
+    options:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/ModifierOption
+  required:
+  - groupId
+  - name
+  - selectionType
+  - required
+  - minSelect
+  - maxSelect
+  - sortOrder
+  - options
+ModifierOptionInput:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 80
+      example: Large
+    priceDeltaMinor:
+      type: integer
+      minimum: 0
+      default: 0
+      example: 10000
+    available:
+      type: boolean
+      default: true
+    isDefault:
+      type: boolean
+      default: false
+    sortOrder:
+      type: integer
+      minimum: 0
+      default: 0
+  required:
+  - name
+ModifierGroupInput:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 80
+      example: Topping
+    selectionType:
+      $ref: ./catalog.yaml#/ModifierSelectionType
+    required:
+      type: boolean
+      default: false
+    minSelect:
+      type: integer
+      minimum: 0
+      default: 0
+    maxSelect:
+      type: integer
+      minimum: 1
+      default: 1
+    sortOrder:
+      type: integer
+      minimum: 0
+      default: 0
+    options:
+      type: array
+      minItems: 1
+      items:
+        $ref: ./catalog.yaml#/ModifierOptionInput
+  required:
+  - name
+  - selectionType
+  - options
+ReplaceModifiersRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    groups:
+      type: array
+      description: Replaces all modifier groups for the product (Size, Topping, Sugar/Ice levels).
+      items:
+        $ref: ./catalog.yaml#/ModifierGroupInput
+  required:
+  - groups
+Product:
+  type: object
+  additionalProperties: false
+  properties:
+    productId:
+      type: string
+      example: prd-101
+    storeId:
+      type: string
+      example: str-101
+    categoryId:
+      type: string
+      example: cat-101
+    name:
+      type: string
+      example: Bun Bo Hue Special
+    publishedDescription:
+      type: string
+      example: Spicy lemongrass beef noodle soup with brisket and pork knuckle.
+    imageUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/stores/str-101/products/prd-101.webp
+    priceMinor:
+      type: integer
+      minimum: 0
+      example: 55000
+      description: Base price in minor units (VND 0 decimals; 55000 = 55,000 VND).
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      example: VND
+    stockQuantity:
+      type: integer
+      minimum: 0
+      example: 40
+    reservedQuantity:
+      type: integer
+      minimum: 0
+      example: 3
+    availableStock:
+      type: integer
+      minimum: 0
+      description: stockQuantity minus reservedQuantity.
+      example: 37
+    lowStockThreshold:
+      type: integer
+      minimum: 0
+      example: 5
+    allowNote:
+      type: boolean
+      example: true
+    availability:
+      $ref: ./catalog.yaml#/ProductAvailability
+    sortOrder:
+      type: integer
+      minimum: 0
+      example: 1
+    modifierGroups:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/ModifierGroup
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:00:00Z'
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:30:00Z'
+  required:
+  - productId
+  - storeId
+  - categoryId
+  - name
+  - priceMinor
+  - currency
+  - stockQuantity
+  - reservedQuantity
+  - availableStock
+  - allowNote
+  - availability
+  - modifierGroups
+  - createdAt
+  - updatedAt
+CreateProductRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    categoryId:
+      type: string
+      example: cat-101
+    name:
+      type: string
+      minLength: 1
+      maxLength: 150
+      example: Bun Bo Hue Special
+    publishedDescription:
+      type: string
+      maxLength: 2000
+    imageUrl:
+      type: string
+      format: uri
+    priceMinor:
+      type: integer
+      minimum: 0
+      example: 55000
+    stockQuantity:
+      type: integer
+      minimum: 0
+      default: 0
+      example: 40
+    lowStockThreshold:
+      type: integer
+      minimum: 0
+      default: 5
+    allowNote:
+      type: boolean
+      default: true
+    availability:
+      type: string
+      default: available
+      enum:
+      - available
+      - out_of_stock
+      - hidden
+    sortOrder:
+      type: integer
+      minimum: 0
+      default: 0
+    modifierGroups:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/ModifierGroupInput
+  required:
+  - categoryId
+  - name
+  - priceMinor
+UpdateProductRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    categoryId:
+      type: string
+    name:
+      type: string
+      minLength: 1
+      maxLength: 150
+    publishedDescription:
+      type: string
+      maxLength: 2000
+    imageUrl:
+      type: string
+      format: uri
+    priceMinor:
+      type: integer
+      minimum: 0
+    lowStockThreshold:
+      type: integer
+      minimum: 0
+    allowNote:
+      type: boolean
+    availability:
+      type: string
+      enum:
+      - available
+      - out_of_stock
+      - hidden
+    sortOrder:
+      type: integer
+      minimum: 0
+UpdateInventoryRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    stockQuantity:
+      type: integer
+      minimum: 0
+      example: 50
+    availability:
+      type: string
+      enum:
+      - available
+      - out_of_stock
+      - hidden
+    lowStockThreshold:
+      type: integer
+      minimum: 0
+      example: 5
+    reason:
+      type: string
+      maxLength: 255
+      example: Morning restock
+  required:
+  - stockQuantity
+ProductPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/Product
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination

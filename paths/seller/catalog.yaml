@@ -1,0 +1,404 @@
+categories:
+  get:
+    tags:
+    - Catalog
+    operationId: listSellerCategories
+    summary: List all categories for an owned store
+    description: Seller only. Includes active and inactive categories ordered by sortOrder.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/CategoryList
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  post:
+    tags:
+    - Catalog
+    operationId: createCategory
+    summary: Create a product category
+    description: Seller only. Scoped to an owned store.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/catalog.yaml#/CreateCategoryRequest
+    responses:
+      '201':
+        description: Created category.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Category
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+categories_categoryId:
+  patch:
+    tags:
+    - Catalog
+    operationId: updateCategory
+    summary: Update a product category
+    description: Seller only. Returns 404 if outside the seller's store scope.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: categoryId
+      required: true
+      schema:
+        type: string
+        example: cat-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/catalog.yaml#/UpdateCategoryRequest
+    responses:
+      '200':
+        description: Updated category.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Category
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  delete:
+    tags:
+    - Catalog
+    operationId: deleteCategory
+    summary: Delete an empty category
+    description: Seller only. Rejects deletion with 409 if non-archived products still reference this category.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: categoryId
+      required: true
+      schema:
+        type: string
+        example: cat-101
+    responses:
+      '204':
+        description: Deleted.
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+products:
+  get:
+    tags:
+    - Catalog
+    operationId: listSellerProducts
+    summary: List products in an owned store
+    description: Seller only. Excludes archived products by default unless availability=archived is specified.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - in: query
+      name: categoryId
+      schema:
+        type: string
+        example: cat-101
+    - in: query
+      name: availability
+      schema:
+        $ref: ../../components/schemas/catalog.yaml#/ProductAvailability
+    - in: query
+      name: q
+      schema:
+        type: string
+        maxLength: 100
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/ProductPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  post:
+    tags:
+    - Catalog
+    operationId: createProduct
+    summary: Create a menu product with optional modifiers
+    description: Seller only. Creates a product inside an owned store with optional modifierGroups (Size, Topping, Sugar/Ice levels) and allowNote flag.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/catalog.yaml#/CreateProductRequest
+    responses:
+      '201':
+        description: Created product.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Product
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+products_productId:
+  get:
+    tags:
+    - Catalog
+    operationId: getSellerProduct
+    summary: Read full product details for management
+    description: Seller only.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Product
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  patch:
+    tags:
+    - Catalog
+    operationId: updateProduct
+    summary: Update product metadata, pricing or visibility
+    description: Seller only. Use /inventory to adjust stockQuantity so audit logs are preserved.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/catalog.yaml#/UpdateProductRequest
+    responses:
+      '200':
+        description: Updated product.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Product
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  delete:
+    tags:
+    - Catalog
+    operationId: deleteProduct
+    summary: Soft-delete (archive) a product
+    description: Seller only. Marks product availability as archived to preserve historical order integrity.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    responses:
+      '204':
+        description: Product archived.
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+products_productId_modifiers:
+  put:
+    tags:
+    - Catalog
+    operationId: replaceProductModifiers
+    summary: Replace modifier groups and options for a product
+    description: Seller only. Atomically replaces Size, Topping, Sugar/Ice or other modifier groups attached to the product.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/catalog.yaml#/ReplaceModifiersRequest
+    responses:
+      '200':
+        description: Updated product with replaced modifiers.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Product
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+products_productId_inventory:
+  patch:
+    tags:
+    - Catalog
+    operationId: updateProductInventory
+    summary: Adjust product stock quantity and availability
+    description: Seller only. Rejects stockQuantity below currently reservedQuantity with 409. Writes an immutable inventory_logs audit row.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/catalog.yaml#/UpdateInventoryRequest
+    responses:
+      '200':
+        description: Updated product inventory state.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Product
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
