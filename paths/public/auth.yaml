@@ -1,0 +1,175 @@
+auth_register:
+  post:
+    tags:
+    - Auth
+    operationId: registerUser
+    summary: Register a new customer account
+    description: Public endpoint. Always creates a CUSTOMER account (staff/seller accounts are provisioned by Admin). Sends a verification email. Rejects duplicate emails with 409.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/RegisterRequest
+    responses:
+      '201':
+        description: Account created and session issued.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/auth.yaml#/AuthSession
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+auth_login:
+  post:
+    tags:
+    - Auth
+    operationId: loginUser
+    summary: Authenticate with email and password
+    description: Public endpoint. Issues a short-lived Bearer access token and a revocable refresh token. Suspended users are rejected with 403.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/LoginRequest
+    responses:
+      '200':
+        description: Authenticated successfully.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/auth.yaml#/AuthSession
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+auth_refresh:
+  post:
+    tags:
+    - Auth
+    operationId: refreshAccessToken
+    summary: Rotate refresh token and issue a new access token
+    description: Public endpoint. Validates and rotates the supplied refresh token. Revoked, expired or reused tokens return 401.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/RefreshTokenRequest
+    responses:
+      '200':
+        description: New session tokens issued.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/auth.yaml#/AuthSession
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+auth_verify_email:
+  post:
+    tags:
+    - Auth
+    operationId: verifyEmail
+    summary: Confirm email ownership with verification token
+    description: Public endpoint. Marks emailVerified as true for a valid, unused token. Expired or invalid tokens return 422.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/TokenRequest
+    responses:
+      '200':
+        description: Email verified.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/auth.yaml#/AcceptedMessage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+auth_resend_verification:
+  post:
+    tags:
+    - Auth
+    operationId: resendVerificationEmail
+    summary: Request a new email verification link
+    description: Public endpoint. Always returns 202 to avoid leaking whether an email exists.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/EmailRequest
+    responses:
+      '202':
+        description: Accepted.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/auth.yaml#/AcceptedMessage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+auth_forgot_password:
+  post:
+    tags:
+    - Auth
+    operationId: requestPasswordReset
+    summary: Request a password reset email
+    description: Public endpoint. Always returns 202 to avoid leaking whether an email exists.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/EmailRequest
+    responses:
+      '202':
+        description: Accepted.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/auth.yaml#/AcceptedMessage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+auth_reset_password:
+  post:
+    tags:
+    - Auth
+    operationId: resetPassword
+    summary: Reset password using a single-use token
+    description: Public endpoint. Updates the password hash, marks the token used and revokes all active refresh tokens for that user.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/auth.yaml#/ResetPasswordRequest
+    responses:
+      '200':
+        description: Password reset successfully.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/auth.yaml#/AcceptedMessage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

@@ -1,0 +1,187 @@
+profile:
+  get:
+    tags:
+    - Users
+    operationId: getMyProfile
+    summary: Read the authenticated user's profile
+    description: Returns identity, emailVerified status, active roles and active store memberships.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/UserProfile
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+  patch:
+    tags:
+    - Users
+    operationId: updateMyProfile
+    summary: Update the authenticated user's profile
+    description: Updates display name, phone or avatar URL.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/UpdateProfileRequest
+    responses:
+      '200':
+        description: Updated profile.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/UserProfile
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+profile_password:
+  put:
+    tags:
+    - Users
+    operationId: changeMyPassword
+    summary: Change password for the authenticated user
+    description: Verifies currentPassword, updates hash and revokes existing refresh tokens.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/ChangePasswordRequest
+    responses:
+      '204':
+        description: Password updated.
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+addresses:
+  get:
+    tags:
+    - Users
+    operationId: listMyAddresses
+    summary: List saved delivery addresses
+    description: Scoped to the authenticated user.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/AddressList
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+  post:
+    tags:
+    - Users
+    operationId: createMyAddress
+    summary: Save a new delivery address
+    description: Stores coordinates (latitude, longitude) for Haversine delivery radius checks. Setting isDefault clears the previous default atomically.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/CreateAddressRequest
+    responses:
+      '201':
+        description: Created address.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/Address
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+addresses_addressId:
+  patch:
+    tags:
+    - Users
+    operationId: updateMyAddress
+    summary: Update a saved delivery address
+    description: Returns 404 when the address does not exist or belongs to another user.
+    parameters:
+    - in: path
+      name: addressId
+      required: true
+      schema:
+        type: string
+        example: addr-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/UpdateAddressRequest
+    responses:
+      '200':
+        description: Updated address.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/Address
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  delete:
+    tags:
+    - Users
+    operationId: deleteMyAddress
+    summary: Delete a saved delivery address
+    description: Returns 404 when the address does not exist or belongs to another user.
+    parameters:
+    - in: path
+      name: addressId
+      required: true
+      schema:
+        type: string
+        example: addr-101
+    responses:
+      '204':
+        description: Deleted.
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+media_presign:
+  post:
+    tags:
+    - Media
+    operationId: createMediaUploadUrl
+    summary: Request a presigned object-storage upload URL
+    description: Issues a short-lived PUT URL for S3-compatible object storage (Cloudflare R2). Store image purposes require active store membership; otherwise returns 404.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/MediaPresignRequest
+    responses:
+      '201':
+        description: Presigned upload instructions created.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/MediaPresignResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

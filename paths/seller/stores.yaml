@@ -1,0 +1,118 @@
+stores:
+  get:
+    tags:
+    - Stores
+    operationId: listSellerStores
+    summary: List stores/branches assigned to the authenticated seller
+    description: Seller only. Returns stores where the authenticated user holds an active store membership. Stores are created by Admin.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/StorePage
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+stores_storeId:
+  get:
+    tags:
+    - Stores
+    operationId: getSellerStore
+    summary: Read details of an owned store
+    description: Seller only. Returns 404 when the store does not exist or the user lacks active membership.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/Store
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  patch:
+    tags:
+    - Stores
+    operationId: updateSellerStore
+    summary: Update store profile, delivery radius and closure status
+    description: Seller only. Updates profile, publicPolicy, coordinates, delivery fees, deliveryMode or temporarilyClosed flag.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/store.yaml#/UpdateStoreRequest
+    responses:
+      '200':
+        description: Updated store.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/Store
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+stores_storeId_opening_hours:
+  put:
+    tags:
+    - Stores
+    operationId: replaceStoreOpeningHours
+    summary: Replace weekly opening hours for a store
+    description: Seller only. Atomically replaces the store's weekly opening hour slots (ISO days 1..7). Supports multiple shifts per day.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/store.yaml#/ReplaceOpeningHoursRequest
+    responses:
+      '200':
+        description: Updated opening hours.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/StoreOpeningHours
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

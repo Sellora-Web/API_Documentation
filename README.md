@@ -1,6 +1,6 @@
 # Sellora API documentation
 
-Start with the [Member 3 API inventory](docs/member-3-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The 23 draft operations cover QR bank transfers, inbox notifications, customer chat, human handoff and Messenger/Zalo callbacks.
+Start with the [Member 1 API inventory](docs/member-1-api-list.md) and [Member 3 API inventory](docs/member-3-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The 72 draft operations cover auth, users, stores, catalog & modifiers, reports, COD and QR bank transfers, inbox notifications, customer chat, human handoff and Messenger/Zalo callbacks.
 
 ## Review locally
 
@@ -18,6 +18,14 @@ Work on a feature branch per domain. Add a named Path Item in the role module, r
 
 For GitHub Pages, publish the contents of this directory at the root of the publishing branch, including .nojekyll. Select that branch and root in Settings > Pages. All specification paths are relative. To connect a future Render service, add its approved HTTPS origin to the root servers array. Paths already include /api/v1. Configure CORS on that service for the documentation origin. Enable selected Swagger UI submission methods only after team approval.
 
-## Decisions for review
+## Confirmed decisions & open reviews
 
-Confirm payment provider and callback format, reconciliation and multi-store allocation, notification preferences and retry limits, chat retention, and polling versus WebSocket. See [integration contracts](docs/integration-contracts.md) and [status updates](docs/asynchronous-api.md).
+Confirmed:
+- **Payment methods:** Support both QR bank transfer (`qr`, 10-minute expiry with stock reservation/release) and cash on delivery (`cod`).
+- **Single-store orders:** Each cart and order belongs to exactly one store (`single-store` rule for MVP).
+- **Money format:** Integer `amountMinor` with order `currency`. For `VND`, 0 decimal places apply (`150000` = 150,000 VND).
+- **Error validation:** `Error` schema includes optional `fieldErrors` (`[{ field, message }]`) for `400`/`422` responses.
+- **Realtime transport:** WebSocket is the primary transport for live updates; HTTP polling remains a fallback.
+
+Still open for review:
+- Confirm QR payment provider and callback format, reconciliation rules, notification retry limits, chat retention, and WebSocket framing/auth details (STOMP vs raw WSS). See [integration contracts](docs/integration-contracts.md) and [status updates](docs/asynchronous-api.md).

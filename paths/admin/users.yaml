@@ -1,0 +1,135 @@
+users:
+  post:
+    tags:
+    - Admin
+    operationId: adminCreateUser
+    summary: Provision a staff, seller or admin account
+    description: Admin only. Creates an internal account (e.g. SELLER manager or ADMIN) directly without public self-registration. Rejects duplicate emails with 409.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/AdminCreateUserRequest
+    responses:
+      '201':
+        description: User account created.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/UserProfile
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  get:
+    tags:
+    - Admin
+    operationId: adminListUsers
+    summary: List and filter platform users
+    description: Admin only. Supports pagination and filtering by role, status, emailVerified and search query.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - in: query
+      name: role
+      schema:
+        $ref: ../../components/schemas/user.yaml#/Role
+    - in: query
+      name: status
+      schema:
+        $ref: ../../components/schemas/user.yaml#/UserStatus
+    - in: query
+      name: emailVerified
+      schema:
+        type: boolean
+        example: true
+    - in: query
+      name: q
+      schema:
+        type: string
+        maxLength: 100
+        example: minh
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/UserPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+users_userId:
+  get:
+    tags:
+    - Admin
+    operationId: adminGetUser
+    summary: Read user details
+    description: Admin only.
+    parameters:
+    - in: path
+      name: userId
+      required: true
+      schema:
+        type: string
+        example: usr-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/UserProfile
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+users_userId_status:
+  patch:
+    tags:
+    - Admin
+    operationId: adminUpdateUserStatus
+    summary: Activate or suspend a user account
+    description: Admin only. Suspending a user immediately revokes all active refresh tokens for that account.
+    parameters:
+    - in: path
+      name: userId
+      required: true
+      schema:
+        type: string
+        example: usr-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/UpdateUserStatusRequest
+    responses:
+      '200':
+        description: Updated user status.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/UserProfile
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

@@ -1,17 +1,113 @@
 openapi: 3.1.0
+
 info:
   title: Sellora | API contracts
-  version: 0.2.0
-  description: Design review draft for QR payments, notifications and customer chat. Examples use synthetic
-    identifiers.
+  version: 0.4.0
+  description: >
+    Design review draft covering Auth, Users, Stores,
+    Catalog & Modifiers, Reports, COD/QR payments,
+    notifications and customer chat.
+    Examples use synthetic identifiers.
+  contact:
+    name: Sellora Development Team
+
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+
 tags:
-- name: Payments
-- name: Notifications
-- name: Messaging channels
-- name: Chatbot
+  - name: Auth
+  - name: Users
+  - name: Media
+  - name: Stores
+  - name: Catalog
+  - name: Admin
+  - name: Reports
+  - name: Payments
+  - name: Notifications
+  - name: Messaging channels
+  - name: Chatbot
+
 security:
-- Bearer: []
+  - Bearer: []
+    
 paths:
+  /api/v1/public/auth/register:
+    $ref: ./paths/public/auth.yaml#/auth_register
+  /api/v1/public/auth/login:
+    $ref: ./paths/public/auth.yaml#/auth_login
+  /api/v1/public/auth/refresh:
+    $ref: ./paths/public/auth.yaml#/auth_refresh
+  /api/v1/public/auth/verify-email:
+    $ref: ./paths/public/auth.yaml#/auth_verify_email
+  /api/v1/public/auth/resend-verification:
+    $ref: ./paths/public/auth.yaml#/auth_resend_verification
+  /api/v1/public/auth/forgot-password:
+    $ref: ./paths/public/auth.yaml#/auth_forgot_password
+  /api/v1/public/auth/reset-password:
+    $ref: ./paths/public/auth.yaml#/auth_reset_password
+  /api/v1/shared/auth/logout:
+    $ref: ./paths/shared/auth.yaml#/auth_logout
+  /api/v1/shared/profile:
+    $ref: ./paths/shared/profile.yaml#/profile
+  /api/v1/shared/profile/password:
+    $ref: ./paths/shared/profile.yaml#/profile_password
+  /api/v1/shared/addresses:
+    $ref: ./paths/shared/profile.yaml#/addresses
+  /api/v1/shared/addresses/{addressId}:
+    $ref: ./paths/shared/profile.yaml#/addresses_addressId
+  /api/v1/shared/media/presign:
+    $ref: ./paths/shared/profile.yaml#/media_presign
+  /api/v1/public/stores:
+    $ref: ./paths/public/stores.yaml#/stores
+  /api/v1/public/stores/{storeId}:
+    $ref: ./paths/public/stores.yaml#/stores_storeId
+  /api/v1/public/stores/{storeId}/categories:
+    $ref: ./paths/public/stores.yaml#/stores_storeId_categories
+  /api/v1/public/stores/{storeId}/products:
+    $ref: ./paths/public/stores.yaml#/stores_storeId_products
+  /api/v1/public/stores/{storeId}/products/{productId}:
+    $ref: ./paths/public/stores.yaml#/stores_storeId_products_productId
+  /api/v1/seller/stores:
+    $ref: ./paths/seller/stores.yaml#/stores
+  /api/v1/seller/stores/{storeId}:
+    $ref: ./paths/seller/stores.yaml#/stores_storeId
+  /api/v1/seller/stores/{storeId}/opening-hours:
+    $ref: ./paths/seller/stores.yaml#/stores_storeId_opening_hours
+  /api/v1/seller/stores/{storeId}/categories:
+    $ref: ./paths/seller/catalog.yaml#/categories
+  /api/v1/seller/stores/{storeId}/categories/{categoryId}:
+    $ref: ./paths/seller/catalog.yaml#/categories_categoryId
+  /api/v1/seller/stores/{storeId}/products:
+    $ref: ./paths/seller/catalog.yaml#/products
+  /api/v1/seller/stores/{storeId}/products/{productId}:
+    $ref: ./paths/seller/catalog.yaml#/products_productId
+  /api/v1/seller/stores/{storeId}/products/{productId}/modifiers:
+    $ref: ./paths/seller/catalog.yaml#/products_productId_modifiers
+  /api/v1/seller/stores/{storeId}/products/{productId}/inventory:
+    $ref: ./paths/seller/catalog.yaml#/products_productId_inventory
+  /api/v1/seller/stores/{storeId}/dashboard:
+    $ref: ./paths/seller/reports.yaml#/dashboard
+  /api/v1/seller/stores/{storeId}/reports/export:
+    $ref: ./paths/seller/reports.yaml#/export
+  /api/v1/admin/users:
+    $ref: ./paths/admin/users.yaml#/users
+  /api/v1/admin/users/{userId}:
+    $ref: ./paths/admin/users.yaml#/users_userId
+  /api/v1/admin/users/{userId}/status:
+    $ref: ./paths/admin/users.yaml#/users_userId_status
+  /api/v1/admin/stores:
+    $ref: ./paths/admin/stores.yaml#/stores
+  /api/v1/admin/stores/{storeId}:
+    $ref: ./paths/admin/stores.yaml#/stores_storeId
+  /api/v1/admin/stores/{storeId}/status:
+    $ref: ./paths/admin/stores.yaml#/stores_storeId_status
+  /api/v1/admin/stores/{storeId}/members:
+    $ref: ./paths/admin/stores.yaml#/stores_storeId_members
+  /api/v1/admin/dashboard:
+    $ref: ./paths/admin/reports.yaml#/dashboard
+  /api/v1/admin/reports/export:
+    $ref: ./paths/admin/reports.yaml#/export
   /api/v1/customer/payments:
     $ref: ./paths/customer/payments.yaml#/payments
   /api/v1/customer/payments/{paymentId}:

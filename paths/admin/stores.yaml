@@ -1,0 +1,161 @@
+stores:
+  post:
+    tags:
+    - Admin
+    operationId: adminCreateStore
+    summary: Create a new store or branch (active immediately)
+    description: Admin only. Creates a store/branch in active status with no approval queue. Assign seller managers via /members.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/store.yaml#/CreateStoreRequest
+    responses:
+      '201':
+        description: Store created and active.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/Store
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  get:
+    tags:
+    - Admin
+    operationId: adminListStores
+    summary: List and filter all stores/branches
+    description: Admin only. Supports pagination and filtering by status (active or suspended) and search query.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - in: query
+      name: status
+      schema:
+        $ref: ../../components/schemas/store.yaml#/StoreStatus
+    - in: query
+      name: q
+      schema:
+        type: string
+        maxLength: 100
+        example: bun bo
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/StorePage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+stores_storeId:
+  get:
+    tags:
+    - Admin
+    operationId: adminGetStore
+    summary: Read store details for moderation
+    description: Admin only.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/Store
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+stores_storeId_status:
+  patch:
+    tags:
+    - Admin
+    operationId: adminUpdateStoreStatus
+    summary: Activate or suspend a store/branch
+    description: Admin only. Switches a store between active and suspended operational states.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/store.yaml#/UpdateStoreStatusRequest
+    responses:
+      '200':
+        description: Updated store.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/Store
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+stores_storeId_members:
+  put:
+    tags:
+    - Admin
+    operationId: adminAssignStoreMember
+    summary: Assign or update a seller/staff member for a store
+    description: Admin only. Upserts the user's membership role (OWNER, MANAGER, STAFF) and active/inactive state on the store.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/user.yaml#/AssignStoreMemberRequest
+    responses:
+      '200':
+        description: Membership saved.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/user.yaml#/StoreMembership
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

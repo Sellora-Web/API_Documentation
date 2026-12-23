@@ -1,0 +1,141 @@
+RegisterRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      type: string
+      format: email
+      example: buyer@example.com
+    password:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 128
+      example: Str0ngPass!
+    fullName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      example: Nguyen Minh
+    phone:
+      type: string
+      maxLength: 20
+      example: '0901234567'
+  required:
+  - email
+  - password
+  - fullName
+LoginRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      type: string
+      format: email
+      example: buyer@example.com
+    password:
+      type: string
+      format: password
+      example: Str0ngPass!
+  required:
+  - email
+  - password
+RefreshTokenRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    refreshToken:
+      type: string
+      minLength: 16
+      example: rt-opaque-sample-token
+  required:
+  - refreshToken
+LogoutRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    refreshToken:
+      type: string
+      minLength: 16
+      example: rt-opaque-sample-token
+    allSessions:
+      type: boolean
+      default: false
+      example: false
+TokenRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    token:
+      type: string
+      minLength: 16
+      example: atk-opaque-sample-token
+  required:
+  - token
+EmailRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      type: string
+      format: email
+      example: buyer@example.com
+  required:
+  - email
+ResetPasswordRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    token:
+      type: string
+      minLength: 16
+      example: atk-opaque-sample-token
+    newPassword:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 128
+      example: N3wStr0ngPass!
+  required:
+  - token
+  - newPassword
+AuthSession:
+  type: object
+  additionalProperties: false
+  properties:
+    accessToken:
+      type: string
+      example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample
+    refreshToken:
+      type: string
+      example: rt-opaque-sample-token
+    tokenType:
+      type: string
+      const: Bearer
+      example: Bearer
+    expiresInSeconds:
+      type: integer
+      minimum: 1
+      example: 900
+    user:
+      $ref: ./user.yaml#/UserProfile
+  required:
+  - accessToken
+  - refreshToken
+  - tokenType
+  - expiresInSeconds
+  - user
+AcceptedMessage:
+  type: object
+  additionalProperties: false
+  properties:
+    accepted:
+      type: boolean
+      const: true
+      example: true
+    message:
+      type: string
+      example: If the account exists, instructions have been sent.
+  required:
+  - accepted
+  - message

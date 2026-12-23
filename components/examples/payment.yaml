@@ -1,19 +1,34 @@
 CreatePayment:
   value:
     orderId: ord-204
+    paymentMethod: qr
+CreatePaymentCod:
+  value:
+    orderId: ord-205
+    paymentMethod: cod
 Payment:
   value:
     paymentId: pay-101
     orderId: ord-204
+    paymentMethod: qr
     status: pending
     amountMinor: 150000
     currency: VND
     qrPayload: example-transfer-reference
     expiresAt: '2026-04-15T09:10:00Z'
+PaymentCod:
+  value:
+    paymentId: pay-102
+    orderId: ord-205
+    paymentMethod: cod
+    status: pending
+    amountMinor: 150000
+    currency: VND
 Transaction:
   value:
     transactionId: txn-120
     orderId: ord-204
+    paymentMethod: qr
     status: pending
     amountMinor: 150000
     currency: VND
@@ -34,6 +49,7 @@ TransactionPage:
     items:
     - transactionId: txn-120
       orderId: ord-204
+      paymentMethod: qr
       status: pending
       amountMinor: 150000
       currency: VND

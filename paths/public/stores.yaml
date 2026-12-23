@@ -1,0 +1,177 @@
+stores:
+  get:
+    tags:
+    - Stores
+    operationId: listPublicStores
+    summary: List active stores (optionally filtered by delivery radius)
+    description: Public endpoint. Only returns active stores. When lat and lng are supplied, computes Haversine distanceKm and filters stores within radiusKm (bounded by each store's maxDeliveryRadiusKm).
+    security: []
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - in: query
+      name: lat
+      schema:
+        type: number
+        format: double
+        minimum: -90
+        maximum: 90
+        example: 10.7769
+    - in: query
+      name: lng
+      schema:
+        type: number
+        format: double
+        minimum: -180
+        maximum: 180
+        example: 106.7009
+    - in: query
+      name: radiusKm
+      schema:
+        type: number
+        format: double
+        minimum: 0.5
+        maximum: 50
+        example: 5.0
+    - in: query
+      name: q
+      schema:
+        type: string
+        maxLength: 100
+        example: bun bo
+    - in: query
+      name: openNow
+      schema:
+        type: boolean
+        example: true
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/StorePage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+stores_storeId:
+  get:
+    tags:
+    - Stores
+    operationId: getPublicStore
+    summary: Read public store profile, policies and opening hours
+    description: Public endpoint. Returns 404 for non-active or unknown stores.
+    security: []
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/Store
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+stores_storeId_categories:
+  get:
+    tags:
+    - Catalog
+    operationId: listPublicStoreCategories
+    summary: List active categories for a store
+    description: Public endpoint. Ordered by sortOrder ascending. Returns 404 for non-active stores.
+    security: []
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/CategoryList
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+stores_storeId_products:
+  get:
+    tags:
+    - Catalog
+    operationId: listPublicStoreProducts
+    summary: List visible products for a store
+    description: Public endpoint. Excludes hidden and archived products. Includes modifier groups and current availableStock. Grounding source for storefront and AI chatbot.
+    security: []
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - in: query
+      name: categoryId
+      schema:
+        type: string
+        example: cat-101
+    - in: query
+      name: availableOnly
+      schema:
+        type: boolean
+        example: true
+    - in: query
+      name: q
+      schema:
+        type: string
+        maxLength: 100
+        example: hue
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/ProductPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+stores_storeId_products_productId:
+  get:
+    tags:
+    - Catalog
+    operationId: getPublicProduct
+    summary: Read public product details and modifiers
+    description: Public endpoint. Returns full modifier groups (Size, Topping, Sugar/Ice levels) and allowNote flag. Returns 404 if hidden, archived or not in the store.
+    security: []
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Product
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

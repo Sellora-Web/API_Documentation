@@ -1,0 +1,402 @@
+Role:
+  type: string
+  example: CUSTOMER
+  enum:
+  - ADMIN
+  - SELLER
+  - CUSTOMER
+UserStatus:
+  type: string
+  example: active
+  enum:
+  - active
+  - suspended
+StoreMemberRole:
+  type: string
+  example: OWNER
+  enum:
+  - OWNER
+  - MANAGER
+  - STAFF
+StoreMembership:
+  type: object
+  additionalProperties: false
+  properties:
+    storeId:
+      type: string
+      example: str-101
+    storeName:
+      type: string
+      example: Bun Bo Co Ba
+    memberRole:
+      $ref: ./user.yaml#/StoreMemberRole
+    status:
+      type: string
+      example: active
+      enum:
+      - active
+      - inactive
+  required:
+  - storeId
+  - storeName
+  - memberRole
+  - status
+UserProfile:
+  type: object
+  additionalProperties: false
+  properties:
+    userId:
+      type: string
+      example: usr-101
+    email:
+      type: string
+      format: email
+      example: buyer@example.com
+    emailVerified:
+      type: boolean
+      example: true
+    fullName:
+      type: string
+      example: Nguyen Minh
+    phone:
+      type: string
+      example: '0901234567'
+    avatarUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/avatars/usr-101.webp
+    roles:
+      type: array
+      items:
+        $ref: ./user.yaml#/Role
+    storeMemberships:
+      type: array
+      items:
+        $ref: ./user.yaml#/StoreMembership
+    status:
+      $ref: ./user.yaml#/UserStatus
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:00:00Z'
+  required:
+  - userId
+  - email
+  - emailVerified
+  - fullName
+  - roles
+  - storeMemberships
+  - status
+  - createdAt
+UpdateProfileRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    fullName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      example: Nguyen Minh
+    phone:
+      type: string
+      maxLength: 20
+      example: '0901234567'
+    avatarUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/avatars/usr-101.webp
+ChangePasswordRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    currentPassword:
+      type: string
+      format: password
+      example: Str0ngPass!
+    newPassword:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 128
+      example: N3wStr0ngPass!
+  required:
+  - currentPassword
+  - newPassword
+AdminCreateUserRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    email:
+      type: string
+      format: email
+      example: manager@example.com
+    password:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 128
+      example: Str0ngPass!
+    fullName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      example: Tran Lan
+    phone:
+      type: string
+      maxLength: 20
+      example: '0907654321'
+    roles:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: ./user.yaml#/Role
+      example:
+      - SELLER
+    emailVerified:
+      type: boolean
+      default: true
+  required:
+  - email
+  - password
+  - fullName
+  - roles
+AssignStoreMemberRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    userId:
+      type: string
+      example: usr-201
+    memberRole:
+      $ref: ./user.yaml#/StoreMemberRole
+    status:
+      type: string
+      default: active
+      enum:
+      - active
+      - inactive
+  required:
+  - userId
+  - memberRole
+UpdateUserStatusRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      $ref: ./user.yaml#/UserStatus
+    reason:
+      type: string
+      maxLength: 500
+      example: Repeated policy violation.
+  required:
+  - status
+UserPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./user.yaml#/UserProfile
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+Address:
+  type: object
+  additionalProperties: false
+  properties:
+    addressId:
+      type: string
+      example: addr-101
+    label:
+      type: string
+      example: Home
+    recipientName:
+      type: string
+      example: Nguyen Minh
+    recipientPhone:
+      type: string
+      example: '0901234567'
+    addressLine:
+      type: string
+      example: 123 Nguyen Hue, Ben Nghe, District 1, HCMC
+    latitude:
+      type: number
+      format: double
+      minimum: -90
+      maximum: 90
+      example: 10.7769
+    longitude:
+      type: number
+      format: double
+      minimum: -180
+      maximum: 180
+      example: 106.7009
+    isDefault:
+      type: boolean
+      example: true
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:00:00Z'
+  required:
+  - addressId
+  - label
+  - recipientName
+  - recipientPhone
+  - addressLine
+  - latitude
+  - longitude
+  - isDefault
+  - createdAt
+CreateAddressRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    label:
+      type: string
+      minLength: 1
+      maxLength: 60
+      example: Home
+    recipientName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      example: Nguyen Minh
+    recipientPhone:
+      type: string
+      minLength: 6
+      maxLength: 20
+      example: '0901234567'
+    addressLine:
+      type: string
+      minLength: 3
+      maxLength: 300
+      example: 123 Nguyen Hue, Ben Nghe, District 1, HCMC
+    latitude:
+      type: number
+      format: double
+      minimum: -90
+      maximum: 90
+      example: 10.7769
+    longitude:
+      type: number
+      format: double
+      minimum: -180
+      maximum: 180
+      example: 106.7009
+    isDefault:
+      type: boolean
+      default: false
+  required:
+  - label
+  - recipientName
+  - recipientPhone
+  - addressLine
+  - latitude
+  - longitude
+UpdateAddressRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    label:
+      type: string
+      minLength: 1
+      maxLength: 60
+    recipientName:
+      type: string
+      minLength: 1
+      maxLength: 120
+    recipientPhone:
+      type: string
+      minLength: 6
+      maxLength: 20
+    addressLine:
+      type: string
+      minLength: 3
+      maxLength: 300
+    latitude:
+      type: number
+      format: double
+      minimum: -90
+      maximum: 90
+    longitude:
+      type: number
+      format: double
+      minimum: -180
+      maximum: 180
+    isDefault:
+      type: boolean
+AddressList:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./user.yaml#/Address
+  required:
+  - items
+MediaPurpose:
+  type: string
+  example: product_image
+  enum:
+  - avatar
+  - store_logo
+  - store_banner
+  - product_image
+MediaPresignRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    purpose:
+      $ref: ./user.yaml#/MediaPurpose
+    storeId:
+      type: string
+      description: Required for store_logo, store_banner and product_image.
+      example: str-101
+    contentType:
+      type: string
+      example: image/webp
+      enum:
+      - image/jpeg
+      - image/png
+      - image/webp
+    sizeBytes:
+      type: integer
+      minimum: 1
+      maximum: 5242880
+      example: 245760
+  required:
+  - purpose
+  - contentType
+  - sizeBytes
+MediaPresignResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    objectKey:
+      type: string
+      example: stores/str-101/products/prd-img-01.webp
+    uploadUrl:
+      type: string
+      format: uri
+      example: https://r2.example.com/presigned-put-url
+    publicUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/stores/str-101/products/prd-img-01.webp
+    expiresAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T09:10:00Z'
+  required:
+  - objectKey
+  - uploadUrl
+  - publicUrl
+  - expiresAt
