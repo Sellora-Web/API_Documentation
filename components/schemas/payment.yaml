@@ -5,6 +5,16 @@ PaymentMethod:
   enum:
   - qr
   - cod
+PaymentStatus:
+  type: string
+  example: pending
+  enum:
+  - pending
+  - paid
+  - expired
+  - failed
+  - under_review
+  - cancelled
 CreatePayment:
   type: object
   additionalProperties: false
@@ -31,14 +41,7 @@ Payment:
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
     status:
-      type: string
-      example: pending
-      enum:
-      - pending
-      - paid
-      - expired
-      - failed
-      - under_review
+      $ref: '#/PaymentStatus'
     amountMinor:
       type: integer
       minimum: 1
@@ -77,14 +80,7 @@ Transaction:
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
     status:
-      type: string
-      example: pending
-      enum:
-      - pending
-      - paid
-      - expired
-      - failed
-      - under_review
+      $ref: '#/PaymentStatus'
     amountMinor:
       type: integer
       minimum: 1
@@ -160,14 +156,7 @@ TransactionFields:
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
     status:
-      type: string
-      example: pending
-      enum:
-      - pending
-      - paid
-      - expired
-      - failed
-      - under_review
+      $ref: '#/PaymentStatus'
     amountMinor:
       type: integer
       minimum: 1

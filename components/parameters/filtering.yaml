@@ -2,14 +2,7 @@ status:
   name: status
   in: query
   schema:
-    type: string
-    example: pending
-    enum:
-    - pending
-    - paid
-    - expired
-    - failed
-    - under_review
+    $ref: ../schemas/payment.yaml#/PaymentStatus
   description: Filter by payment state.
 paymentMethod:
   name: paymentMethod
