@@ -12,4 +12,4 @@
 
 IDs are strings, times are RFC 3339 timestamps, and status and type use the REST enums. Reconnect with backoff, authenticate again, reload current REST state and deduplicate by eventId.
 
-**HTTP polling fallback.** Only used when WebSocket is unavailable or disconnected: read the customer payment resource every five seconds while pending (`qr`), stop at `expiresAt` or on `paid`, `failed`, `expired` or `under_review`, and refresh once at expiry. While the inbox is visible without a live socket, refresh its first page every 30 seconds. Pause in background tabs, stop on logout and back off on transient failures.
+**HTTP polling fallback.** Only used when WebSocket is unavailable or disconnected: read the customer payment resource every five seconds while pending (`qr`), stop at `expiresAt` or on `paid`, `failed`, `cancelled`, `expired` or `under_review`, and refresh once at expiry. While the inbox is visible without a live socket, refresh its first page every 30 seconds. Pause in background tabs, stop on logout and back off on transient failures.
