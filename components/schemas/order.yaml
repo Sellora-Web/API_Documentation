@@ -22,17 +22,6 @@ SellerOrderTransitionStatus:
   - completed
   - cancelled
 
-OrderPaymentStatus:
-  type: string
-  description: Current payment settlement state synchronized with the payment module.
-  example: pending
-  enum:
-  - pending
-  - paid
-  - expired
-  - failed
-  - under_review
-
 OrderDeliveryAddress:
   type: object
   additionalProperties: false
@@ -248,7 +237,7 @@ OrderSummary:
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
     paymentStatus:
-      $ref: ./order.yaml#/OrderPaymentStatus
+      $ref: ./payment.yaml#/PaymentStatus
     payable:
       type: boolean
       description: Indicates whether Member 3 payment creation is currently allowed for this order.
@@ -324,7 +313,7 @@ Order:
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
     paymentStatus:
-      $ref: ./order.yaml#/OrderPaymentStatus
+      $ref: ./payment.yaml#/PaymentStatus
     payable:
       type: boolean
       description: Indicates whether Member 3 payment creation is currently allowed for this order.
