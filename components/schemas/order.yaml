@@ -1,0 +1,450 @@
+OrderStatus:
+  type: string
+  description: Order lifecycle status. QR orders start in pending_payment until settled or expired after 10 minutes; COD orders start in pending.
+  example: pending_payment
+  enum:
+  - pending_payment
+  - pending
+  - confirmed
+  - preparing
+  - delivering
+  - completed
+  - cancelled
+
+SellerOrderTransitionStatus:
+  type: string
+  description: Allowed target statuses when a seller advances or cancels an order.
+  example: confirmed
+  enum:
+  - confirmed
+  - preparing
+  - delivering
+  - completed
+  - cancelled
+
+OrderDeliveryAddress:
+  type: object
+  additionalProperties: false
+  properties:
+    addressId:
+      type: string
+      example: adr-101
+    recipientName:
+      type: string
+      example: Nguyen Van A
+    recipientPhone:
+      type: string
+      example: '0901234567'
+    addressLine:
+      type: string
+      example: 123 Le Loi, Ben Nghe, District 1, HCMC
+    latitude:
+      type: number
+      format: double
+      minimum: -90
+      maximum: 90
+      example: 10.7769
+    longitude:
+      type: number
+      format: double
+      minimum: -180
+      maximum: 180
+      example: 106.7009
+    distanceKm:
+      type: number
+      format: double
+      minimum: 0
+      example: 1.42
+  required:
+  - recipientName
+  - recipientPhone
+  - addressLine
+  - latitude
+  - longitude
+
+OrderItemInput:
+  type: object
+  additionalProperties: false
+  properties:
+    productId:
+      type: string
+      example: prd-101
+    quantity:
+      type: integer
+      minimum: 1
+      maximum: 99
+      example: 2
+    modifierOptionIds:
+      type: array
+      items:
+        type: string
+      example:
+      - mo-101
+    note:
+      type: string
+      maxLength: 255
+      example: Less spicy
+  required:
+  - productId
+  - quantity
+
+OrderItem:
+  type: object
+  additionalProperties: false
+  properties:
+    orderItemId:
+      type: string
+      example: oit-101
+    productId:
+      type: string
+      example: prd-101
+    productName:
+      type: string
+      example: Bun Bo Hue Special
+    imageUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/stores/str-101/products/prd-101.webp
+    basePriceMinor:
+      type: integer
+      minimum: 0
+      example: 55000
+    unitPriceMinor:
+      type: integer
+      minimum: 0
+      example: 65000
+    quantity:
+      type: integer
+      minimum: 1
+      example: 2
+    lineTotalMinor:
+      type: integer
+      minimum: 0
+      example: 130000
+    note:
+      type: string
+      example: Less spicy
+    selectedModifiers:
+      type: array
+      items:
+        $ref: ./cart.yaml#/SelectedModifier
+  required:
+  - orderItemId
+  - productId
+  - productName
+  - basePriceMinor
+  - unitPriceMinor
+  - quantity
+  - lineTotalMinor
+  - selectedModifiers
+
+OrderStatusEvent:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      $ref: ./order.yaml#/OrderStatus
+    note:
+      type: string
+      example: Seller accepted the order.
+    changedAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T09:02:00Z'
+  required:
+  - status
+  - changedAt
+
+CreateOrderRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    storeId:
+      type: string
+      example: str-101
+    addressId:
+      type: string
+      description: Saved delivery address ID belonging to the customer (from /api/v1/shared/addresses).
+      example: adr-101
+    paymentMethod:
+      $ref: ./payment.yaml#/PaymentMethod
+    note:
+      type: string
+      maxLength: 500
+      example: Call upon arrival at lobby.
+    useActiveCart:
+      type: boolean
+      default: true
+      description: When true and items is omitted, creates the order from the customer's active cart and clears it on success.
+      example: true
+    items:
+      type: array
+      minItems: 1
+      description: Explicit order lines. Required when useActiveCart is false.
+      items:
+        $ref: ./order.yaml#/OrderItemInput
+  required:
+  - storeId
+  - addressId
+  - paymentMethod
+
+CancelOrderRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    reason:
+      type: string
+      maxLength: 500
+      example: Changed delivery time.
+
+UpdateOrderStatusRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      $ref: ./order.yaml#/SellerOrderTransitionStatus
+    note:
+      type: string
+      maxLength: 500
+      example: Order is now being prepared in the kitchen.
+  required:
+  - status
+
+OrderSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    orderId:
+      type: string
+      example: ord-204
+    storeId:
+      type: string
+      example: str-101
+    storeName:
+      type: string
+      example: Bun Bo Co Ba
+    customerId:
+      type: string
+      example: usr-101
+    customerName:
+      type: string
+      example: Nguyen Van A
+    recipientPhone:
+      type: string
+      example: '0901234567'
+    orderStatus:
+      $ref: ./order.yaml#/OrderStatus
+    paymentMethod:
+      $ref: ./payment.yaml#/PaymentMethod
+    paymentStatus:
+      $ref: ./payment.yaml#/PaymentStatus
+    payable:
+      type: boolean
+      description: Indicates whether Member 3 payment creation is currently allowed for this order.
+      example: true
+    itemCount:
+      type: integer
+      minimum: 1
+      example: 2
+    subtotalMinor:
+      type: integer
+      minimum: 0
+      example: 130000
+    deliveryFeeMinor:
+      type: integer
+      minimum: 0
+      example: 20000
+    totalMinor:
+      type: integer
+      minimum: 0
+      example: 150000
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      example: VND
+    paymentExpiresAt:
+      type: string
+      format: date-time
+      description: Stock reservation and QR payment deadline (10 minutes after creation for QR orders).
+      example: '2026-04-15T09:10:00Z'
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T09:00:00Z'
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T09:00:00Z'
+  required:
+  - orderId
+  - storeId
+  - storeName
+  - customerId
+  - orderStatus
+  - paymentMethod
+  - paymentStatus
+  - payable
+  - itemCount
+  - subtotalMinor
+  - deliveryFeeMinor
+  - totalMinor
+  - currency
+  - createdAt
+  - updatedAt
+
+Order:
+  type: object
+  additionalProperties: false
+  properties:
+    orderId:
+      type: string
+      example: ord-204
+    storeId:
+      type: string
+      example: str-101
+    storeName:
+      type: string
+      example: Bun Bo Co Ba
+    customerId:
+      type: string
+      example: usr-101
+    orderStatus:
+      $ref: ./order.yaml#/OrderStatus
+    paymentMethod:
+      $ref: ./payment.yaml#/PaymentMethod
+    paymentStatus:
+      $ref: ./payment.yaml#/PaymentStatus
+    payable:
+      type: boolean
+      description: Indicates whether Member 3 payment creation is currently allowed for this order.
+      example: true
+    deliveryMode:
+      $ref: ./store.yaml#/DeliveryMode
+    deliveryAddress:
+      $ref: ./order.yaml#/OrderDeliveryAddress
+    note:
+      type: string
+      example: Call upon arrival at lobby.
+    cancelReason:
+      type: string
+      example: Changed delivery time.
+    subtotalMinor:
+      type: integer
+      minimum: 0
+      example: 130000
+    deliveryFeeMinor:
+      type: integer
+      minimum: 0
+      example: 20000
+    totalMinor:
+      type: integer
+      minimum: 0
+      example: 150000
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      example: VND
+    items:
+      type: array
+      minItems: 1
+      items:
+        $ref: ./order.yaml#/OrderItem
+    statusHistory:
+      type: array
+      items:
+        $ref: ./order.yaml#/OrderStatusEvent
+    paymentExpiresAt:
+      type: string
+      format: date-time
+      description: Stock reservation and QR payment deadline (10 minutes after creation for QR orders).
+      example: '2026-04-15T09:10:00Z'
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T09:00:00Z'
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T09:00:00Z'
+  required:
+  - orderId
+  - storeId
+  - storeName
+  - customerId
+  - orderStatus
+  - paymentMethod
+  - paymentStatus
+  - payable
+  - deliveryMode
+  - deliveryAddress
+  - subtotalMinor
+  - deliveryFeeMinor
+  - totalMinor
+  - currency
+  - items
+  - statusHistory
+  - createdAt
+  - updatedAt
+
+OrderPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./order.yaml#/OrderSummary
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+
+CustomerDashboard:
+  type: object
+  additionalProperties: false
+  properties:
+    from:
+      type: string
+      format: date-time
+      example: '2026-04-01T00:00:00Z'
+    to:
+      type: string
+      format: date-time
+      example: '2026-04-30T23:59:59Z'
+    totalOrders:
+      type: integer
+      minimum: 0
+      example: 15
+    pendingOrders:
+      type: integer
+      minimum: 0
+      example: 2
+    activeDeliveryOrders:
+      type: integer
+      minimum: 0
+      example: 1
+    completedOrders:
+      type: integer
+      minimum: 0
+      example: 10
+    cancelledOrders:
+      type: integer
+      minimum: 0
+      example: 2
+    totalSpentMinor:
+      type: integer
+      minimum: 0
+      example: 1850000
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      example: VND
+  required:
+  - totalOrders
+  - pendingOrders
+  - activeDeliveryOrders
+  - completedOrders
+  - cancelledOrders
+  - totalSpentMinor
+  - currency

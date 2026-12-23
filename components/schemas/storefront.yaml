@@ -1,0 +1,106 @@
+StorefrontProductSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    productId:
+      type: string
+      example: prd-101
+    storeId:
+      type: string
+      example: str-101
+    storeName:
+      type: string
+      example: Bun Bo Co Ba
+    categoryId:
+      type: string
+      example: cat-101
+    name:
+      type: string
+      example: Bun Bo Hue Special
+    publishedDescription:
+      type: string
+      example: Spicy lemongrass beef noodle soup with brisket and pork knuckle.
+    imageUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/stores/str-101/products/prd-101.webp
+    priceMinor:
+      type: integer
+      minimum: 0
+      example: 55000
+      description: Base price in integer minor units (VND 0 decimals).
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      example: VND
+    availableStock:
+      type: integer
+      minimum: 0
+      example: 37
+    availability:
+      $ref: ./catalog.yaml#/ProductAvailability
+    soldCount:
+      type: integer
+      minimum: 0
+      example: 240
+  required:
+  - productId
+  - storeId
+  - storeName
+  - categoryId
+  - name
+  - priceMinor
+  - currency
+  - availableStock
+  - availability
+  - soldCount
+
+StorefrontProductPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./storefront.yaml#/StorefrontProductSummary
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+
+HomepageResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    featuredStores:
+      type: array
+      items:
+        $ref: ./store.yaml#/Store
+    bestSellingProducts:
+      type: array
+      items:
+        $ref: ./storefront.yaml#/StorefrontProductSummary
+  required:
+  - featuredStores
+  - bestSellingProducts
+
+ProductRecommendationList:
+  type: object
+  additionalProperties: false
+  properties:
+    storeId:
+      type: string
+      example: str-101
+    sourceProductId:
+      type: string
+      example: prd-101
+    items:
+      type: array
+      description: Cross-sell recommendations restricted to active products in the same store.
+      items:
+        $ref: ./storefront.yaml#/StorefrontProductSummary
+  required:
+  - storeId
+  - sourceProductId
+  - items

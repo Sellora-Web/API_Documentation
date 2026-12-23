@@ -1,0 +1,120 @@
+orders:
+  get:
+    tags:
+    - Orders
+    operationId: listSellerStoreOrders
+    summary: List orders for an assigned store branch
+    description: Seller only. Scoped strictly to stores where the authenticated user has an active store_members assignment. Returns 404 for unassigned stores.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - in: query
+      name: status
+      schema:
+        $ref: ../../components/schemas/order.yaml#/OrderStatus
+    - in: query
+      name: q
+      description: Search by orderId, recipient name or recipient phone.
+      schema:
+        type: string
+        maxLength: 100
+        example: ord-204
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/order.yaml#/OrderPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+
+orders_orderId:
+  get:
+    tags:
+    - Orders
+    operationId: getSellerStoreOrder
+    summary: Read order details for an assigned store branch
+    description: Seller only. Returns full order details, modifiers, customer delivery snapshot and status history. Returns 404 if the store is unassigned or the order does not belong to the store.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: orderId
+      required: true
+      schema:
+        type: string
+        example: ord-204
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/order.yaml#/Order
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+
+orders_orderId_status:
+  patch:
+    tags:
+    - Orders
+    operationId: updateSellerOrderStatus
+    summary: Advance or cancel an order status (Seller)
+    description: Seller only. Enforces valid order state machine transitions (pending -> confirmed -> preparing -> delivering -> completed, or cancellation before delivering). Commits stock on COD confirmation and releases reserved stock on cancellation.
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: orderId
+      required: true
+      schema:
+        type: string
+        example: ord-204
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/order.yaml#/UpdateOrderStatusRequest
+    responses:
+      '200':
+        description: Order status updated.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/order.yaml#/Order
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409

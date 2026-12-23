@@ -1,0 +1,193 @@
+homepage:
+  get:
+    tags:
+    - Storefront
+    operationId: getHomepage
+    summary: Get aggregated homepage data
+    description: Public endpoint. Returns featured active stores and best-selling available products. When lat and lng are provided, featured stores are prioritized by Haversine distance within radiusKm.
+    security: []
+    parameters:
+    - in: query
+      name: lat
+      schema:
+        type: number
+        format: double
+        minimum: -90
+        maximum: 90
+        example: 10.7769
+    - in: query
+      name: lng
+      schema:
+        type: number
+        format: double
+        minimum: -180
+        maximum: 180
+        example: 106.7009
+    - in: query
+      name: radiusKm
+      schema:
+        type: number
+        format: double
+        minimum: 0.5
+        maximum: 50
+        default: 10.0
+        example: 5.0
+    - in: query
+      name: limit
+      description: Maximum number of featured stores and best-selling products to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 24
+        default: 8
+        example: 8
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/storefront.yaml#/HomepageResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+
+products:
+  get:
+    tags:
+    - Storefront
+    operationId: searchPublicProducts
+    summary: Search, filter and sort public products across stores
+    description: Public endpoint. Excludes hidden, archived products and suspended stores. Supports keyword search, price range in minor units, stock availability filter and sorting.
+    security: []
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - in: query
+      name: q
+      description: Case-insensitive keyword matching product name or description.
+      schema:
+        type: string
+        maxLength: 100
+        example: bun bo
+    - in: query
+      name: storeId
+      schema:
+        type: string
+        example: str-101
+    - in: query
+      name: categoryId
+      schema:
+        type: string
+        example: cat-101
+    - in: query
+      name: minPriceMinor
+      schema:
+        type: integer
+        minimum: 0
+        example: 20000
+    - in: query
+      name: maxPriceMinor
+      schema:
+        type: integer
+        minimum: 0
+        example: 100000
+    - in: query
+      name: availableOnly
+      schema:
+        type: boolean
+        default: false
+        example: true
+    - in: query
+      name: sortBy
+      schema:
+        type: string
+        enum:
+        - price
+        - createdAt
+        - soldCount
+        default: createdAt
+        example: soldCount
+    - in: query
+      name: sortDir
+      schema:
+        type: string
+        enum:
+        - asc
+        - desc
+        default: desc
+        example: desc
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/storefront.yaml#/StorefrontProductPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+
+products_productId:
+  get:
+    tags:
+    - Storefront
+    operationId: getPublicProductById
+    summary: Read public product details by productId
+    description: Public endpoint. Returns full product details including modifier groups and availableStock. Returns 404 if the product is hidden, archived, or belongs to a suspended store.
+    security: []
+    parameters:
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Product
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+
+stores_storeId_products_productId_recommendations:
+  get:
+    tags:
+    - Storefront
+    operationId: listProductRecommendations
+    summary: List cross-selling product recommendations within the same store
+    description: Public endpoint. Suggests complementary available items strictly from the same active store to support single-store cart building.
+    security: []
+    parameters:
+    - in: path
+      name: storeId
+      required: true
+      schema:
+        type: string
+        example: str-101
+    - in: path
+      name: productId
+      required: true
+      schema:
+        type: string
+        example: prd-101
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 20
+        default: 8
+        example: 8
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/storefront.yaml#/ProductRecommendationList
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

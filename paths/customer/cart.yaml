@@ -1,0 +1,130 @@
+cart:
+  get:
+    tags:
+    - Cart
+    operationId: getCustomerCart
+    summary: Read current customer single-store shopping cart
+    description: Customer only. Returns the active single-store cart with resolved product prices, selected modifiers and subtotal in minor units.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cart.yaml#/Cart
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+  delete:
+    tags:
+    - Cart
+    operationId: clearCustomerCart
+    summary: Clear the entire shopping cart
+    description: Customer only. Removes all items and resets the single-store cart binding.
+    responses:
+      '204':
+        description: Cart cleared.
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+
+cart_items:
+  post:
+    tags:
+    - Cart
+    operationId: addCartItem
+    summary: Add a product with modifiers to the shopping cart
+    description: Customer only. Validates product availability, modifier group constraints (minSelect/maxSelect/required) and single-store rule. Returns 409 if the cart contains items from a different store and replaceCart is false.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cart.yaml#/AddCartItemRequest
+    responses:
+      '201':
+        description: Item added; returns updated cart.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cart.yaml#/Cart
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+
+cart_items_itemId:
+  patch:
+    tags:
+    - Cart
+    operationId: updateCartItem
+    summary: Update quantity, modifiers or note for a cart item
+    description: Customer only. Re-validates modifier constraints and available stock before updating the line.
+    parameters:
+    - in: path
+      name: itemId
+      required: true
+      schema:
+        type: string
+        example: cit-101
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cart.yaml#/UpdateCartItemRequest
+    responses:
+      '200':
+        description: Item updated; returns updated cart.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cart.yaml#/Cart
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  delete:
+    tags:
+    - Cart
+    operationId: removeCartItem
+    summary: Remove an item from the shopping cart
+    description: Customer only. Removes the item and returns the recalculated cart.
+    parameters:
+    - in: path
+      name: itemId
+      required: true
+      schema:
+        type: string
+        example: cit-101
+    responses:
+      '200':
+        description: Item removed; returns updated cart.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cart.yaml#/Cart
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

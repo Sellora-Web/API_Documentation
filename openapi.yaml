@@ -2,11 +2,11 @@ openapi: 3.1.0
 
 info:
   title: Sellora | API contracts
-  version: 0.4.0
+  version: 0.5.0
   description: >
     Design review draft covering Auth, Users, Stores,
-    Catalog & Modifiers, Reports, COD/QR payments,
-    notifications and customer chat.
+    Catalog & Modifiers, Storefront, Cart, Orders, Reports,
+    COD/QR payments, notifications and customer chat.
     Examples use synthetic identifiers.
   contact:
     name: Sellora Development Team
@@ -21,6 +21,10 @@ tags:
   - name: Media
   - name: Stores
   - name: Catalog
+  - name: Storefront
+  - name: Cart
+  - name: Orders
+  - name: Customer Dashboard
   - name: Admin
   - name: Reports
   - name: Payments
@@ -68,6 +72,34 @@ paths:
     $ref: ./paths/public/stores.yaml#/stores_storeId_products
   /api/v1/public/stores/{storeId}/products/{productId}:
     $ref: ./paths/public/stores.yaml#/stores_storeId_products_productId
+  /api/v1/public/stores/{storeId}/products/{productId}/recommendations:
+    $ref: ./paths/public/storefront.yaml#/stores_storeId_products_productId_recommendations
+  /api/v1/public/homepage:
+    $ref: ./paths/public/storefront.yaml#/homepage
+  /api/v1/public/products:
+    $ref: ./paths/public/storefront.yaml#/products
+  /api/v1/public/products/{productId}:
+    $ref: ./paths/public/storefront.yaml#/products_productId
+  /api/v1/customer/cart:
+    $ref: ./paths/customer/cart.yaml#/cart
+  /api/v1/customer/cart/items:
+    $ref: ./paths/customer/cart.yaml#/cart_items
+  /api/v1/customer/cart/items/{itemId}:
+    $ref: ./paths/customer/cart.yaml#/cart_items_itemId
+  /api/v1/customer/orders:
+    $ref: ./paths/customer/orders.yaml#/orders
+  /api/v1/customer/orders/{orderId}:
+    $ref: ./paths/customer/orders.yaml#/orders_orderId
+  /api/v1/customer/orders/{orderId}/cancel:
+    $ref: ./paths/customer/orders.yaml#/orders_orderId_cancel
+  /api/v1/customer/dashboard:
+    $ref: ./paths/customer/orders.yaml#/dashboard
+  /api/v1/seller/stores/{storeId}/orders:
+    $ref: ./paths/seller/orders.yaml#/orders
+  /api/v1/seller/stores/{storeId}/orders/{orderId}:
+    $ref: ./paths/seller/orders.yaml#/orders_orderId
+  /api/v1/seller/stores/{storeId}/orders/{orderId}/status:
+    $ref: ./paths/seller/orders.yaml#/orders_orderId_status
   /api/v1/seller/stores:
     $ref: ./paths/seller/stores.yaml#/stores
   /api/v1/seller/stores/{storeId}:
