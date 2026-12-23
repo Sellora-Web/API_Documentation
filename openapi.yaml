@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Sellora | Member 3 API contracts
+  version: 0.2.0
+  description: Design review draft for QR payments, notifications and customer chat. Examples use synthetic
+    identifiers.
+tags:
+- name: Payments
+- name: Notifications
+- name: Messaging channels
+- name: Chatbot
+security:
+- Bearer: []
+paths:
+  /api/v1/customer/payments:
+    $ref: ./paths/customer/payments.yaml#/payments
+  /api/v1/customer/payments/{paymentId}:
+    $ref: ./paths/customer/payments.yaml#/payments_paymentId
+  /api/v1/customer/payments/{paymentId}/qr-codes:
+    $ref: ./paths/customer/payments.yaml#/payments_paymentId_qr_codes
+  /api/v1/customer/payment-transactions:
+    $ref: ./paths/customer/payments.yaml#/payment_transactions
+  /api/v1/seller/payment-transactions:
+    $ref: ./paths/seller/payments.yaml#/payment_transactions
+  /api/v1/webhooks/payments:
+    $ref: ./paths/webhooks/payments.yaml#/payments
+  /api/v1/shared/notifications:
+    $ref: ./paths/shared/notifications.yaml#/notifications
+  /api/v1/shared/notifications/unread-count:
+    $ref: ./paths/shared/notifications.yaml#/notifications_unread_count
+  /api/v1/shared/notifications/{notificationId}/read-state:
+    $ref: ./paths/shared/notifications.yaml#/notifications_notificationId_read_state
+  /api/v1/shared/notification-read-batches:
+    $ref: ./paths/shared/notifications.yaml#/notification_read_batches
+  /api/v1/shared/notifications/read-state:
+    $ref: ./paths/shared/notifications.yaml#/notifications_read_state
+  /api/v1/shared/notification-preferences:
+    $ref: ./paths/shared/notifications.yaml#/notification_preferences
+  /api/v1/customer/chat-sessions:
+    $ref: ./paths/customer/chatbot.yaml#/chat_sessions
+  /api/v1/customer/chat-sessions/{sessionId}:
+    $ref: ./paths/customer/chatbot.yaml#/chat_sessions_sessionId
+  /api/v1/customer/chat-sessions/{sessionId}/messages:
+    $ref: ./paths/customer/chatbot.yaml#/chat_sessions_sessionId_messages
+  /api/v1/customer/chat-sessions/{sessionId}/escalations:
+    $ref: ./paths/customer/chatbot.yaml#/escalations
+  /api/v1/webhooks/messenger:
+    $ref: ./paths/webhooks/channels.yaml#/messenger
+  /api/v1/webhooks/zalo:
+    $ref: ./paths/webhooks/channels.yaml#/zalo
+components:
+  securitySchemes:
+    Bearer:
+      $ref: ./components/security/security-schemes.yaml#/Bearer
+    ProviderSignature:
+      $ref: ./components/security/security-schemes.yaml#/ProviderSignature
+    MessengerVerifyToken:
+      $ref: ./components/security/security-schemes.yaml#/MessengerVerifyToken
+    MessengerSignature:
+      $ref: ./components/security/security-schemes.yaml#/MessengerSignature
+    ZaloSignature:
+      $ref: ./components/security/security-schemes.yaml#/ZaloSignature

@@ -1,0 +1,234 @@
+notifications:
+  get:
+    tags:
+    - Notifications
+    operationId: listNotifications
+    summary: List inbox notifications
+    description: Customer or seller. Scope to the authenticated recipient. Newest first, then notification
+      ID descending.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/read
+    - $ref: ../../components/parameters/filtering.yaml#/type
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/notification.yaml#/NotificationPage
+            examples:
+              sample:
+                $ref: ../../components/examples/notification.yaml#/NotificationPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+notifications_unread_count:
+  get:
+    tags:
+    - Notifications
+    operationId: getUnreadCount
+    summary: Count unread notifications
+    description: Customer or seller. Scope to the authenticated recipient. Count across all pages in the
+      recipient inbox.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/notification.yaml#/UnreadCount
+            examples:
+              sample:
+                $ref: ../../components/examples/notification.yaml#/UnreadCount
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+notifications_notificationId_read_state:
+  put:
+    tags:
+    - Notifications
+    operationId: readNotification
+    summary: Mark one notification as read
+    description: Customer or seller. Scope to the authenticated recipient. Repeated requests preserve
+      the read state.
+    parameters:
+    - in: path
+      name: notificationId
+      required: true
+      schema:
+        type: string
+        example: nt-9
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/notification.yaml#/ReadState
+          examples:
+            sample:
+              $ref: ../../components/examples/notification.yaml#/ReadState
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/notification.yaml#/ReadState
+            examples:
+              sample:
+                $ref: ../../components/examples/notification.yaml#/ReadState
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+notification_read_batches:
+  post:
+    tags:
+    - Notifications
+    operationId: readBatch
+    summary: Mark selected notifications as read
+    description: Customer or seller. Scope to the authenticated recipient. Accept 1 to 100 distinct IDs.
+      Invalid envelope returns 400. Process valid requests per item in input order. Foreign and missing
+      IDs both return not_found. A partial success returns 200.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/notification.yaml#/BatchRead
+          examples:
+            sample:
+              $ref: ../../components/examples/notification.yaml#/BatchRead
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/notification.yaml#/BatchResult
+            examples:
+              sample:
+                $ref: ../../components/examples/notification.yaml#/BatchResult
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+notifications_read_state:
+  put:
+    tags:
+    - Notifications
+    operationId: readAll
+    summary: Mark the entire inbox as read
+    description: Customer or seller. Scope to the authenticated recipient. Mark recipient notifications
+      present at the request snapshot. Report the number changed.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/notification.yaml#/ReadState
+          examples:
+            sample:
+              $ref: ../../components/examples/notification.yaml#/ReadState
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/notification.yaml#/ReadAllResult
+            examples:
+              sample:
+                $ref: ../../components/examples/notification.yaml#/ReadAllResult
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+notification_preferences:
+  get:
+    tags:
+    - Notifications
+    operationId: getPreferences
+    summary: Read notification preferences
+    description: Customer or seller. Scope to the authenticated recipient. The order-status email preference
+      applies to optional updates. Required transaction receipts remain enabled.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/notification.yaml#/Preferences
+            examples:
+              sample:
+                $ref: ../../components/examples/notification.yaml#/Preferences
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+  put:
+    tags:
+    - Notifications
+    operationId: putPreferences
+    summary: Replace notification preferences
+    description: Customer or seller. Scope to the authenticated recipient. The order-status email preference
+      applies to optional updates. Required transaction receipts remain enabled.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/notification.yaml#/Preferences
+          examples:
+            sample:
+              $ref: ../../components/examples/notification.yaml#/Preferences
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/notification.yaml#/Preferences
+            examples:
+              sample:
+                $ref: ../../components/examples/notification.yaml#/Preferences
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

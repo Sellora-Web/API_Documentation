@@ -1,0 +1,20 @@
+fields:
+  name: fields
+  in: query
+  schema:
+    type: array
+    items:
+      type: string
+      enum:
+      - transactionId
+      - orderId
+      - status
+      - amountMinor
+      - currency
+      - recordedAt
+    uniqueItems: true
+    minItems: 1
+  description: Comma-separated transaction fields. Defaults to all listed fields. Unknown or repeated
+    names return 400. Pagination is always included.
+  style: form
+  explode: false

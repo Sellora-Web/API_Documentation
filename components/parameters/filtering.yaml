@@ -1,0 +1,58 @@
+status:
+  name: status
+  in: query
+  schema:
+    type: string
+    example: pending
+    enum:
+    - pending
+    - paid
+    - expired
+    - failed
+    - under_review
+  description: Filter by payment state.
+from:
+  name: from
+  in: query
+  schema:
+    type: string
+    example: '2026-04-15T09:00:00Z'
+    format: date-time
+  description: Inclusive recording time.
+to:
+  name: to
+  in: query
+  schema:
+    type: string
+    example: '2026-04-15T09:00:00Z'
+    format: date-time
+  description: Exclusive recording time. Must follow from.
+read:
+  name: read
+  in: query
+  schema:
+    type: boolean
+    example: false
+  description: Filter on read state.
+type:
+  name: type
+  in: query
+  schema:
+    type: string
+    example: order_created
+    enum:
+    - order_created
+    - order_status
+    - payment_confirmed
+    - receipt
+  description: Filter by notification category.
+sessionStatus:
+  name: status
+  in: query
+  schema:
+    type: string
+    example: open
+    enum:
+    - open
+    - closed
+  description: Filter by session state.

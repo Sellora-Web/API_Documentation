@@ -1,0 +1,63 @@
+E400:
+  description: Malformed request or invalid query.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_400
+        message: Malformed request or invalid query.
+E401:
+  description: Authentication or signature verification failed.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_401
+        message: Authentication or signature verification failed.
+E403:
+  description: Role is not permitted.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_403
+        message: Role is not permitted.
+E404:
+  description: Resource is missing or outside the authorized scope.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_404
+        message: Resource is missing or outside the authorized scope.
+E409:
+  description: Resource state or idempotency conflict.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_409
+        message: Resource state or idempotency conflict.
+E422:
+  description: Business validation failed.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_422
+        message: Business validation failed.
+E503:
+  description: Dependency temporarily unavailable.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_503
+        message: Dependency temporarily unavailable.

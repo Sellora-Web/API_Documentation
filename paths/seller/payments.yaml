@@ -1,0 +1,32 @@
+payment_transactions:
+  get:
+    tags:
+    - Payments
+    operationId: sellerTransactions
+    summary: List seller payment transactions
+    description: Seller only. Scope to authorized store orders. Newest recording first, then transaction
+      ID descending. Apply ownership before filtering or projection. Seller amounts represent that store
+      only.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/status
+    - $ref: ../../components/parameters/filtering.yaml#/from
+    - $ref: ../../components/parameters/filtering.yaml#/to
+    - $ref: ../../components/parameters/field-selection.yaml#/fields
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/TransactionPage
+            examples:
+              sample:
+                $ref: ../../components/examples/payment.yaml#/TransactionPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403

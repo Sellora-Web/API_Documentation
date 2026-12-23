@@ -1,0 +1,119 @@
+MessengerTextBatch:
+  type: object
+  properties:
+    object:
+      type: string
+      const: page
+      example: page
+    entry:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+            minLength: 1
+            example: page-3
+          messaging:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              properties:
+                sender:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      minLength: 1
+                      example: psid-8
+                  required:
+                  - id
+                recipient:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      minLength: 1
+                      example: page-3
+                  required:
+                  - id
+                message:
+                  type: object
+                  properties:
+                    mid:
+                      type: string
+                      minLength: 1
+                      example: mid-7
+                    text:
+                      type: string
+                      minLength: 1
+                      example: Can I speak to someone?
+                  required:
+                  - mid
+                  - text
+              required:
+              - sender
+              - recipient
+              - message
+        required:
+        - id
+        - messaging
+  required:
+  - object
+  - entry
+ZaloTextEvent:
+  type: object
+  properties:
+    app_id:
+      type: string
+      minLength: 1
+      example: app-1
+    event_name:
+      type: string
+      const: user_send_text
+      example: user_send_text
+    sender:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          example: uid-2
+      required:
+      - id
+    recipient:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          example: oa-3
+      required:
+      - id
+    message:
+      type: object
+      properties:
+        msg_id:
+          type: string
+          minLength: 1
+          example: zm-7
+        text:
+          type: string
+          minLength: 1
+          example: Is this product available?
+      required:
+      - msg_id
+      - text
+    timestamp:
+      type: string
+      minLength: 1
+      example: '1776243600000'
+  required:
+  - app_id
+  - event_name
+  - sender
+  - recipient
+  - message
+  - timestamp

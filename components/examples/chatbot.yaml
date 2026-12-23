@@ -1,0 +1,48 @@
+NewSession:
+  value:
+    purpose: support
+    storeId: store-3
+Session:
+  value:
+    sessionId: chat-7
+    purpose: support
+    storeId: store-3
+    status: open
+    createdAt: '2026-04-15T09:00:00Z'
+CloseSession:
+  value:
+    status: closed
+NewMessage:
+  value:
+    text: Is this item available?
+Message:
+  value:
+    messageId: msg-2
+    role: assistant
+    text: The item is available in this store.
+    createdAt: '2026-04-15T09:00:00Z'
+SessionPage:
+  value:
+    items:
+    - sessionId: chat-7
+      purpose: support
+      storeId: store-3
+      status: open
+      createdAt: '2026-04-15T09:00:00Z'
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1
+MessagePage:
+  value:
+    items:
+    - messageId: msg-2
+      role: assistant
+      text: The item is available in this store.
+      createdAt: '2026-04-15T09:00:00Z'
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1

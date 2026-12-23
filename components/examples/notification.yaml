@@ -1,0 +1,41 @@
+Notification:
+  value:
+    notificationId: nt-9
+    type: order_created
+    text: Your order was confirmed.
+    read: false
+    createdAt: '2026-04-15T09:00:00Z'
+UnreadCount:
+  value:
+    unread: 1
+ReadState:
+  value:
+    read: true
+BatchRead:
+  value:
+    notificationIds:
+    - nt-9
+BatchResult:
+  value:
+    results:
+    - notificationId: nt-9
+      outcome: marked
+ReadAllResult:
+  value:
+    updated: 2
+Preferences:
+  value:
+    orderStatusEmail: false
+NotificationPage:
+  value:
+    items:
+    - notificationId: nt-9
+      type: order_created
+      text: Your order was confirmed.
+      read: false
+      createdAt: '2026-04-15T09:00:00Z'
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1

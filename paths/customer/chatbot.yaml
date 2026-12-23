@@ -1,0 +1,269 @@
+chat_sessions:
+  post:
+    tags:
+    - Chatbot
+    operationId: createSession
+    summary: Open a store-scoped chat session
+    description: Customer only. Scope to the authenticated customer. Validate store visibility and purpose
+      before opening the session.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/chatbot.yaml#/NewSession
+          examples:
+            sample:
+              $ref: ../../components/examples/chatbot.yaml#/NewSession
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Session
+            examples:
+              sample:
+                $ref: ../../components/examples/chatbot.yaml#/Session
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  get:
+    tags:
+    - Chatbot
+    operationId: listSessions
+    summary: List chat sessions
+    description: Customer only. Scope to the authenticated customer. Newest creation first, then session
+      ID descending.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/sessionStatus
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/SessionPage
+            examples:
+              sample:
+                $ref: ../../components/examples/chatbot.yaml#/SessionPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+chat_sessions_sessionId:
+  patch:
+    tags:
+    - Chatbot
+    operationId: closeSession
+    summary: Close a chat session
+    description: Customer only. Scope to the authenticated customer. Closing is repeatable. Closed sessions
+      retain readable history and reject new messages.
+    parameters:
+    - in: path
+      name: sessionId
+      required: true
+      schema:
+        type: string
+        example: chat-7
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/chatbot.yaml#/CloseSession
+          examples:
+            sample:
+              $ref: ../../components/examples/chatbot.yaml#/CloseSession
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Session
+            examples:
+              sample:
+                $ref: ../../components/examples/chatbot.yaml#/Session
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+chat_sessions_sessionId_messages:
+  post:
+    tags:
+    - Chatbot
+    operationId: sendMessage
+    summary: Send a chat message
+    description: Customer only. Scope to the authenticated customer. Require an open session and nonblank
+      text. Resolve context under the customer and session store. Append the customer message and assistant
+      reply together on success when AI is active. During queued or assigned handoff, append only the customer message and route it to support. Retrieve agent replies through message history.
+    parameters:
+    - in: path
+      name: sessionId
+      required: true
+      schema:
+        type: string
+        example: chat-7
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/chatbot.yaml#/NewMessage
+          examples:
+            sample:
+              $ref: ../../components/examples/chatbot.yaml#/NewMessage
+    responses:
+      '202':
+        description: Customer message queued for human support.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Message
+            example: {messageId: msg-3, role: customer, text: Please check my order., createdAt: '2026-04-15T09:02:00Z'}
+      '201':
+        description: AI reply created.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Message
+            examples:
+              sample:
+                $ref: ../../components/examples/chatbot.yaml#/Message
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
+  get:
+    tags:
+    - Chatbot
+    operationId: listMessages
+    summary: Read chat history
+    description: Customer only. Scope to the authenticated customer. Oldest first, then message ID ascending
+      within the owned session.
+    parameters:
+    - in: path
+      name: sessionId
+      required: true
+      schema:
+        type: string
+        example: chat-7
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/MessagePage
+            examples:
+              sample:
+                $ref: ../../components/examples/chatbot.yaml#/MessagePage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+escalations:
+  post:
+    tags:
+    - Chatbot
+    operationId: requestEscalation
+    summary: Request human support
+    description: Customer only. Require an owned, open session and explicit transcript consent. Create one
+      handoff per session. Concurrent or repeated requests return the existing handoff. A closed session rejects
+      a new request.
+    parameters: &id002
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        example: chat-7
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/chatbot.yaml#/NewEscalation
+          example:
+            shareTranscript: true
+    responses:
+      '201':
+        description: Handoff queued.
+        content: &id001
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Escalation
+            example:
+              escalationId: esc-4
+              sessionId: chat-7
+              status: queued
+      '200':
+        description: Existing handoff.
+        content: *id001
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  get:
+    tags:
+    - Chatbot
+    operationId: getEscalation
+    summary: Read human support status
+    description: Customer only. Return the handoff for the owned session, including after closure. Return 404
+      when absent or inaccessible.
+    parameters: *id002
+    responses:
+      '200':
+        description: Current handoff.
+        content: *id001
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

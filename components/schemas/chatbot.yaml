@@ -1,0 +1,154 @@
+NewSession:
+  type: object
+  additionalProperties: false
+  properties:
+    purpose:
+      type: string
+      example: support
+      enum:
+      - support
+      - product_consultation
+    storeId:
+      type: string
+      example: store-3
+  required:
+  - purpose
+  - storeId
+Session:
+  type: object
+  additionalProperties: false
+  properties:
+    sessionId:
+      type: string
+      example: chat-7
+    purpose:
+      type: string
+      example: support
+      enum:
+      - support
+      - product_consultation
+    storeId:
+      type: string
+      example: store-3
+    status:
+      type: string
+      example: open
+      enum:
+      - open
+      - closed
+    createdAt:
+      type: string
+      example: '2026-04-15T09:00:00Z'
+      format: date-time
+  required:
+  - sessionId
+  - purpose
+  - storeId
+  - status
+  - createdAt
+CloseSession:
+  type: object
+  additionalProperties: false
+  properties:
+    status:
+      type: string
+      example: closed
+      enum:
+      - closed
+  required:
+  - status
+NewMessage:
+  type: object
+  additionalProperties: false
+  properties:
+    text:
+      type: string
+      example: Is this item available?
+      minLength: 1
+      maxLength: 4000
+  required:
+  - text
+Message:
+  type: object
+  additionalProperties: false
+  properties:
+    messageId:
+      type: string
+      example: msg-2
+    role:
+      type: string
+      example: assistant
+      enum:
+      - assistant
+      - agent
+      - customer
+    text:
+      type: string
+      example: The item is available in this store.
+    createdAt:
+      type: string
+      example: '2026-04-15T09:00:00Z'
+      format: date-time
+  required:
+  - messageId
+  - role
+  - text
+  - createdAt
+SessionPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./chatbot.yaml#/Session
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+MessagePage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./chatbot.yaml#/Message
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+NewEscalation:
+  type: object
+  properties:
+    shareTranscript:
+      type: boolean
+      const: true
+      example: true
+  required:
+  - shareTranscript
+  additionalProperties: false
+Escalation:
+  type: object
+  properties:
+    escalationId:
+      type: string
+      minLength: 1
+      example: esc-4
+    sessionId:
+      type: string
+      minLength: 1
+      example: chat-7
+    status:
+      type: string
+      enum:
+      - queued
+      - assigned
+      - resolved
+      example: queued
+  required:
+  - escalationId
+  - sessionId
+  - status

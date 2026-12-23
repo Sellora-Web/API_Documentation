@@ -1,0 +1,175 @@
+CreatePayment:
+  type: object
+  additionalProperties: false
+  properties:
+    orderId:
+      type: string
+      example: ord-204
+  required:
+  - orderId
+Payment:
+  type: object
+  additionalProperties: false
+  properties:
+    paymentId:
+      type: string
+      example: pay-101
+      minLength: 1
+    orderId:
+      type: string
+      example: ord-204
+    status:
+      type: string
+      example: pending
+      enum:
+      - pending
+      - paid
+      - expired
+      - failed
+      - under_review
+    amountMinor:
+      type: integer
+      minimum: 1
+      example: 150000
+    currency:
+      type: string
+      example: VND
+      pattern: ^[A-Z]{3}$
+    qrPayload:
+      type: string
+      example: example-transfer-reference
+      description: Opaque bank QR content. Display only while pending and before expiresAt.
+    expiresAt:
+      type: string
+      example: '2026-04-15T09:10:00Z'
+      format: date-time
+  required:
+  - paymentId
+  - orderId
+  - status
+  - amountMinor
+  - currency
+  - qrPayload
+  - expiresAt
+Transaction:
+  type: object
+  additionalProperties: false
+  properties:
+    transactionId:
+      type: string
+      example: txn-120
+    orderId:
+      type: string
+      example: ord-204
+    status:
+      type: string
+      example: pending
+      enum:
+      - pending
+      - paid
+      - expired
+      - failed
+      - under_review
+    amountMinor:
+      type: integer
+      minimum: 1
+      example: 150000
+    currency:
+      type: string
+      example: VND
+    recordedAt:
+      type: string
+      example: '2026-04-15T09:00:00Z'
+      format: date-time
+  required:
+  - transactionId
+  - orderId
+  - status
+  - amountMinor
+  - currency
+  - recordedAt
+ProviderEvent:
+  type: object
+  additionalProperties: false
+  properties:
+    eventId:
+      type: string
+      example: evt-20
+    transactionId:
+      type: string
+      example: txn-120
+    transferReference:
+      type: string
+      example: ref-101
+    amountMinor:
+      type: integer
+      minimum: 1
+      example: 150000
+    currency:
+      type: string
+      example: VND
+    receivedByBankAt:
+      type: string
+      example: '2026-04-15T09:00:00Z'
+      format: date-time
+  required:
+  - eventId
+  - transactionId
+  - transferReference
+  - amountMinor
+  - currency
+  - receivedByBankAt
+Acknowledgement:
+  type: object
+  additionalProperties: false
+  properties:
+    accepted:
+      type: boolean
+      const: true
+      example: true
+  required:
+  - accepted
+TransactionFields:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    transactionId:
+      type: string
+      example: txn-120
+    orderId:
+      type: string
+      example: ord-204
+    status:
+      type: string
+      example: pending
+      enum:
+      - pending
+      - paid
+      - expired
+      - failed
+      - under_review
+    amountMinor:
+      type: integer
+      minimum: 1
+      example: 150000
+    currency:
+      type: string
+      example: VND
+    recordedAt:
+      type: string
+      example: '2026-04-15T09:00:00Z'
+      format: date-time
+TransactionPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./payment.yaml#/TransactionFields
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination

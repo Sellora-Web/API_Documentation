@@ -1,0 +1,36 @@
+payments:
+  post:
+    tags:
+    - Payments
+    operationId: receivePaymentEvent
+    summary: Receive a bank transfer callback
+    description: Verified payment provider only. Proposed wire format pending provider selection. Authenticate
+      the original request before trusting fields. Acknowledge only after durable acceptance. Verified
+      duplicates receive the same acknowledgment.
+    security:
+    - ProviderSignature: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/payment.yaml#/ProviderEvent
+          examples:
+            sample:
+              $ref: ../../components/examples/payment.yaml#/ProviderEvent
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/Acknowledgement
+            examples:
+              sample:
+                $ref: ../../components/examples/payment.yaml#/Acknowledgement
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503

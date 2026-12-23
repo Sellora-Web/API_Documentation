@@ -1,0 +1,19 @@
+page:
+  name: page
+  in: query
+  schema:
+    type: integer
+    minimum: 0
+    example: 0
+    default: 0
+  description: Zero-based page index.
+size:
+  name: size
+  in: query
+  schema:
+    type: integer
+    minimum: 1
+    example: 20
+    maximum: 100
+    default: 20
+  description: Maximum items per page.

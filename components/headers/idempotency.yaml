@@ -1,0 +1,11 @@
+key:
+  name: Idempotency-Key
+  in: header
+  required: true
+  schema:
+    type: string
+    example: checkout-attempt-001
+    minLength: 1
+    maxLength: 128
+  description: Scoped to principal, method and target for 24 hours. Identical retries replay the original
+    status and body. Changed payload or concurrent processing returns 409.

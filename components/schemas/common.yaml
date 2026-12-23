@@ -1,0 +1,38 @@
+Page:
+  type: object
+  additionalProperties: false
+  properties:
+    page:
+      type: integer
+      minimum: 0
+      example: 0
+    size:
+      type: integer
+      minimum: 1
+      example: 20
+    totalElements:
+      type: integer
+      minimum: 0
+      example: 1
+    totalPages:
+      type: integer
+      minimum: 0
+      example: 1
+  required:
+  - page
+  - size
+  - totalElements
+  - totalPages
+Error:
+  type: object
+  additionalProperties: false
+  properties:
+    code:
+      type: string
+      example: invalid_request
+    message:
+      type: string
+      example: Check the request parameters.
+  required:
+  - code
+  - message

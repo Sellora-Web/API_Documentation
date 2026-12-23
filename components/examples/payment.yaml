@@ -1,0 +1,45 @@
+CreatePayment:
+  value:
+    orderId: ord-204
+Payment:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    qrPayload: example-transfer-reference
+    expiresAt: '2026-04-15T09:10:00Z'
+Transaction:
+  value:
+    transactionId: txn-120
+    orderId: ord-204
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    recordedAt: '2026-04-15T09:00:00Z'
+ProviderEvent:
+  value:
+    eventId: evt-20
+    transactionId: txn-120
+    transferReference: ref-101
+    amountMinor: 150000
+    currency: VND
+    receivedByBankAt: '2026-04-15T09:00:00Z'
+Acknowledgement:
+  value:
+    accepted: true
+TransactionPage:
+  value:
+    items:
+    - transactionId: txn-120
+      orderId: ord-204
+      status: pending
+      amountMinor: 150000
+      currency: VND
+      recordedAt: '2026-04-15T09:00:00Z'
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1

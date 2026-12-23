@@ -1,0 +1,145 @@
+payments:
+  post:
+    tags:
+    - Payments
+    operationId: createPayment
+    summary: Create an order payment and QR
+    description: Customer only. Scope to the authenticated customer. Resolve amount and currency from
+      the payable order. One active session per order. QR expires ten minutes after issuance. Reject paid
+      or cancelled orders.
+    parameters:
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/payment.yaml#/CreatePayment
+          examples:
+            sample:
+              $ref: ../../components/examples/payment.yaml#/CreatePayment
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/Payment
+            examples:
+              sample:
+                $ref: ../../components/examples/payment.yaml#/Payment
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+payments_paymentId:
+  get:
+    tags:
+    - Payments
+    operationId: getPayment
+    summary: Read payment details and current status
+    description: Customer only. Scope to the authenticated customer. Use for polling. An expired QR can
+      still receive a late transfer.
+    parameters:
+    - in: path
+      name: paymentId
+      required: true
+      schema:
+        type: string
+        example: pay-101
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/Payment
+            examples:
+              sample:
+                $ref: ../../components/examples/payment.yaml#/Payment
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+payments_paymentId_qr_codes:
+  post:
+    tags:
+    - Payments
+    operationId: regenerateQr
+    summary: Issue a replacement QR
+    description: Customer only. Scope to the authenticated customer. Only for expired, unpaid sessions
+      on payable orders. Issue a fresh reference for ten minutes. Retain old references for reconciliation.
+    parameters:
+    - in: path
+      name: paymentId
+      required: true
+      schema:
+        type: string
+        example: pay-101
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/Payment
+            examples:
+              sample:
+                $ref: ../../components/examples/payment.yaml#/Payment
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+payment_transactions:
+  get:
+    tags:
+    - Payments
+    operationId: customerTransactions
+    summary: List customer payment transactions
+    description: Customer only. Scope to the authenticated customer. Newest recording first, then transaction
+      ID descending. Apply ownership before filtering or projection. Seller amounts represent that store
+      only.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/status
+    - $ref: ../../components/parameters/filtering.yaml#/from
+    - $ref: ../../components/parameters/filtering.yaml#/to
+    - $ref: ../../components/parameters/field-selection.yaml#/fields
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/TransactionPage
+            examples:
+              sample:
+                $ref: ../../components/examples/payment.yaml#/TransactionPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403

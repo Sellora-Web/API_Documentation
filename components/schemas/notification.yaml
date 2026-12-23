@@ -1,0 +1,122 @@
+Notification:
+  type: object
+  additionalProperties: false
+  properties:
+    notificationId:
+      type: string
+      example: nt-9
+    type:
+      type: string
+      example: order_created
+      enum:
+      - order_created
+      - order_status
+      - payment_confirmed
+      - receipt
+    text:
+      type: string
+      example: Your order was confirmed.
+    read:
+      type: boolean
+      example: false
+    createdAt:
+      type: string
+      example: '2026-04-15T09:00:00Z'
+      format: date-time
+  required:
+  - notificationId
+  - type
+  - text
+  - read
+  - createdAt
+UnreadCount:
+  type: object
+  additionalProperties: false
+  properties:
+    unread:
+      type: integer
+      minimum: 0
+      example: 1
+  required:
+  - unread
+ReadState:
+  type: object
+  additionalProperties: false
+  properties:
+    read:
+      type: boolean
+      const: true
+      example: true
+  required:
+  - read
+BatchRead:
+  type: object
+  additionalProperties: false
+  properties:
+    notificationIds:
+      type: array
+      items:
+        type: string
+        example: nt-9
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+  required:
+  - notificationIds
+BatchResult:
+  type: object
+  additionalProperties: false
+  properties:
+    results:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        properties:
+          notificationId:
+            type: string
+            example: nt-9
+          outcome:
+            type: string
+            example: marked
+            enum:
+            - marked
+            - already_read
+            - not_found
+        required:
+        - notificationId
+        - outcome
+  required:
+  - results
+ReadAllResult:
+  type: object
+  additionalProperties: false
+  properties:
+    updated:
+      type: integer
+      minimum: 0
+      example: 2
+  required:
+  - updated
+Preferences:
+  type: object
+  additionalProperties: false
+  properties:
+    orderStatusEmail:
+      type: boolean
+      example: false
+  required:
+  - orderStatusEmail
+NotificationPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./notification.yaml#/Notification
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination

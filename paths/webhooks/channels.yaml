@@ -1,0 +1,133 @@
+messenger:
+  get:
+    tags:
+    - Messaging channels
+    operationId: verifyMessengerSubscription
+    summary: Verify the Messenger subscription
+    description: Meta subscription verification. Match the configured verification token and subscribe mode,
+      then echo the original challenge as plain text.
+    security:
+    - MessengerVerifyToken: []
+    parameters:
+    - name: hub.mode
+      in: query
+      required: true
+      schema:
+        type: string
+        const: subscribe
+        example: subscribe
+    - name: hub.challenge
+      in: query
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        example: '12345'
+    responses:
+      '200':
+        description: Unmodified challenge.
+        content:
+          text/plain:
+            schema:
+              type: string
+              minLength: 1
+              example: '12345'
+            example: '12345'
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+  post:
+    tags:
+    - Messaging channels
+    operationId: receiveMessengerMessages
+    summary: Receive Messenger text messages
+    description: Provider only. Subscribe to inbound user text. Verify the signature and receiving account
+      before routing. Deduplicate per account and provider message ID, including individual messages in retried
+      batches. Ignore authenticated echoes and unrelated event types. Return 200 after durable acceptance or
+      for verified duplicates.
+    security:
+    - MessengerSignature: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/channels.yaml#/MessengerTextBatch
+          example:
+            object: page
+            entry:
+            - id: page-3
+              messaging:
+              - sender:
+                  id: psid-8
+                recipient:
+                  id: page-3
+                message:
+                  mid: mid-7
+                  text: Can I speak to someone?
+    responses:
+      '200':
+        description: Callback acknowledged.
+        content:
+          text/plain:
+            schema:
+              type: string
+              minLength: 1
+              example: OK
+            example: OK
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
+zalo:
+  post:
+    tags:
+    - Messaging channels
+    operationId: receiveZaloMessages
+    summary: Receive Zalo text messages
+    description: Provider only. Subscribe to inbound user text. Verify the signature and receiving account
+      before routing. Deduplicate per account and provider message ID, including individual messages in retried
+      batches. Ignore authenticated echoes and unrelated event types. Return 200 after durable acceptance or
+      for verified duplicates.
+    security:
+    - ZaloSignature: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/channels.yaml#/ZaloTextEvent
+          example:
+            app_id: app-1
+            event_name: user_send_text
+            sender:
+              id: uid-2
+            recipient:
+              id: oa-3
+            message:
+              msg_id: zm-7
+              text: Is this product available?
+            timestamp: '1776243600000'
+    responses:
+      '200':
+        description: Callback acknowledged.
+        content:
+          text/plain:
+            schema:
+              type: string
+              minLength: 1
+              example: OK
+            example: OK
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
