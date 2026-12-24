@@ -24,7 +24,6 @@ CreatePayment:
       example: ord-204
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
-      default: qr
   required:
   - orderId
 Payment:
@@ -51,15 +50,43 @@ Payment:
       type: string
       example: VND
       pattern: ^[A-Z]{3}$
+    recoveryAction:
+      type: string
+      description: Server-selected next action, mandatory on getPayment. See docs/lifecycle.md.
+      enum: [issue, reuse, regenerate, poll, none]
+    attemptStatus:
+      $ref: "#/AttemptStatus"
+    providerLinkId:
+      type: string
+      minLength: 1
     qrPayload:
       type: string
       example: example-transfer-reference
-      description: Opaque bank QR content. Present when paymentMethod is qr while pending and before expiresAt. Omitted for cod.
+      description: Display only before displayExpiresAt. Omitted for COD.
     expiresAt:
       type: string
       example: '2026-04-15T09:10:00Z'
       format: date-time
-      description: QR expiration timestamp (10 minutes after issuance). Present when paymentMethod is qr. Omitted for cod.
+      description: Compatibility alias of paymentExpiresAt; omitted for COD.
+    attemptId:
+      type: string
+      minLength: 1
+    displayExpiresAt:
+      type: string
+      format: date-time
+    paymentExpiresAt:
+      type: string
+      format: date-time
+    reservationExpiresAt:
+      type: string
+      format: date-time
+    checkoutUrl:
+      type: string
+      format: uri
+    attempts:
+      type: array
+      items:
+        $ref: ./payment.yaml#/QrAttempt
   required:
   - paymentId
   - orderId
@@ -67,6 +94,34 @@ Payment:
   - status
   - amountMinor
   - currency
+  allOf:
+  - if:
+      properties:
+        paymentMethod:
+          const: cod
+    then:
+      not:
+        anyOf:
+        - required:
+          - attemptId
+        - required:
+          - qrPayload
+        - required:
+          - expiresAt
+        - required:
+          - displayExpiresAt
+        - required:
+          - paymentExpiresAt
+        - required:
+          - checkoutUrl
+  - if:
+      required:
+      - qrPayload
+    then:
+      required:
+      - attemptId
+      - displayExpiresAt
+      - paymentExpiresAt
 Transaction:
   type: object
   additionalProperties: false
@@ -77,6 +132,7 @@ Transaction:
     orderId:
       type: string
       example: ord-204
+      description: Absent for unmatched verified seller receipts. Never expose unmatched transactions to customer history.
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
     status:
@@ -93,9 +149,32 @@ Transaction:
       type: string
       example: '2026-04-15T09:00:00Z'
       format: date-time
+    attemptId:
+      type: string
+      minLength: 1
+    providerReference:
+      type: string
+      minLength: 1
+    providerPaidAt:
+      type: string
+      format: date-time
+    receivedAt:
+      type: string
+      format: date-time
+    processedAt:
+      type: string
+      format: date-time
+    disposition:
+      type: string
+      enum:
+      - matched
+      - abnormal
+      - unmatched
+    reason:
+      type: string
+      minLength: 1
   required:
   - transactionId
-  - orderId
   - paymentMethod
   - status
   - amountMinor
@@ -103,35 +182,52 @@ Transaction:
   - recordedAt
 ProviderEvent:
   type: object
-  additionalProperties: false
   properties:
-    eventId:
+    code:
       type: string
-      example: evt-20
-    transactionId:
+      minLength: 1
+    desc:
       type: string
-      example: txn-120
-    transferReference:
+    success:
+      type: boolean
+    data:
+      type: object
+      properties:
+        orderCode:
+          type: integer
+          minimum: 0
+        amount:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          minLength: 1
+        reference:
+          type: string
+          minLength: 1
+        paymentLinkId:
+          type: string
+          minLength: 1
+        accountNumber:
+          type: string
+          minLength: 1
+        transactionDateTime:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+      description: Provider-signed data. Only settle a success record with verified matching merchant, link, reference,
+        account, amount, currency and transaction time.
+    signature:
       type: string
-      example: ref-101
-    amountMinor:
-      type: integer
-      minimum: 1
-      example: 150000
-    currency:
-      type: string
-      example: VND
-    receivedByBankAt:
-      type: string
-      example: '2026-04-15T09:00:00Z'
-      format: date-time
+      minLength: 1
   required:
-  - eventId
-  - transactionId
-  - transferReference
-  - amountMinor
-  - currency
-  - receivedByBankAt
+  - code
+  - desc
+  - success
+  - data
+  - signature
 Acknowledgement:
   type: object
   additionalProperties: false
@@ -153,6 +249,7 @@ TransactionFields:
     orderId:
       type: string
       example: ord-204
+      description: Absent for unmatched verified seller receipts. Never expose unmatched transactions to customer history.
     paymentMethod:
       $ref: ./payment.yaml#/PaymentMethod
     status:
@@ -169,6 +266,30 @@ TransactionFields:
       type: string
       example: '2026-04-15T09:00:00Z'
       format: date-time
+    attemptId:
+      type: string
+      minLength: 1
+    providerReference:
+      type: string
+      minLength: 1
+    providerPaidAt:
+      type: string
+      format: date-time
+    receivedAt:
+      type: string
+      format: date-time
+    processedAt:
+      type: string
+      format: date-time
+    disposition:
+      type: string
+      enum:
+      - matched
+      - abnormal
+      - unmatched
+    reason:
+      type: string
+      minLength: 1
 TransactionPage:
   type: object
   additionalProperties: false
@@ -182,3 +303,118 @@ TransactionPage:
   required:
   - items
   - pagination
+StorePaymentSettings:
+  type: object
+  additionalProperties: false
+  properties:
+    qrEnabled:
+      type: boolean
+    codEnabled:
+      type: boolean
+    connectionStatus:
+      type: string
+      enum:
+      - unconfigured
+      - submitted
+      - verification_pending
+      - disconnected
+      - validated
+      - invalid
+  required:
+  - qrEnabled
+  - codEnabled
+  - connectionStatus
+QrAttempt:
+  type: object
+  additionalProperties: false
+  properties:
+    attemptId:
+      type: string
+      minLength: 1
+    orderId:
+      type: string
+      minLength: 1
+    paymentId:
+      type: string
+      minLength: 1
+    providerLinkId:
+      type: string
+      minLength: 1
+    status:
+      $ref: "#/AttemptStatus"
+    createdAt:
+      type: string
+      format: date-time
+    displayExpiresAt:
+      type: string
+      format: date-time
+    paymentExpiresAt:
+      type: string
+      format: date-time
+  required:
+  - attemptId
+  - orderId
+  - paymentId
+  - status
+  - createdAt
+  description: Immutable relation to one order payment and provider link. Preserve previous attempts after regeneration.
+
+AttemptStatus:
+  type: string
+  enum: [creating, active, expired, settled, superseded, failed]
+ActiveQrPaymentResponse:
+  allOf:
+  - $ref: '#/Payment'
+  - type: object
+    properties:
+      paymentMethod: {const: qr}
+      status: {const: pending}
+      attemptStatus: {const: active}
+      currency: {const: VND}
+      qrPayload: {type: string, minLength: 1}
+    required: [attemptId, attemptStatus, providerLinkId, qrPayload, displayExpiresAt, paymentExpiresAt, reservationExpiresAt]
+IssuedPaymentResponse:
+  oneOf:
+  - $ref: '#/ActiveQrPaymentResponse'
+  - allOf:
+    - $ref: '#/Payment'
+    - properties:
+        paymentMethod: {const: cod}
+PaymentReadResponse:
+  allOf:
+  - $ref: '#/Payment'
+  - type: object
+    required: [recoveryAction]
+    oneOf:
+    - properties:
+        recoveryAction: {const: reuse}
+      allOf:
+      - $ref: '#/ActiveQrPaymentResponse'
+    - properties:
+        recoveryAction: {const: issue}
+        paymentMethod: {const: qr}
+        status: {const: pending}
+    - properties:
+        recoveryAction: {const: regenerate}
+        paymentMethod: {const: qr}
+        status: {const: pending}
+        attemptStatus: {const: expired}
+      required: [attemptId, attemptStatus]
+    - properties:
+        recoveryAction: {const: poll}
+        paymentMethod: {const: qr}
+        status: {enum: [pending, under_review]}
+    - properties:
+        recoveryAction: {const: none}
+        status: {enum: [pending, paid, cancelled, expired, failed, under_review]}
+    if:
+      properties:
+        recoveryAction: {enum: [issue, regenerate, poll, none]}
+    then:
+      not:
+        anyOf:
+        - required: [qrPayload]
+        - required: [checkoutUrl]
+        - properties:
+            attemptStatus: {const: active}
+          required: [attemptStatus]

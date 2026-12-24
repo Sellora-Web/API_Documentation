@@ -4,12 +4,10 @@ payments:
     - Payments
     operationId: createPayment
     summary: Create an order payment (QR or COD)
-    description: Customer only. Scope to the authenticated customer. Each order belongs to a single store.
-      Resolve amountMinor and currency from the payable order. One active session per order. Supports
-      paymentMethod qr (default) or cod. For qr, issue a QR expiring ten minutes after issuance and reserve
-      order stock during that window. At expiry, release the reservation if the order is still unpaid.
-      For cod, create a pending payment without a QR or expiry. Confirmed delivery cash collection marks
-      it paid. A cancelled order or unsuccessful delivery can end the payment as cancelled or failed. Reject paid or cancelled orders.
+    description: Customer owning a pending order. Obtain or recover its QR attempt, or return its existing COD payment.
+      Derive amount, currency and method from the order; reject a conflicting supplied method. Use the bounded checkout
+      hold or atomically reacquire all original lines before first issuance. Insufficient stock returns 409 insufficient_stock;
+      provider-ineligible amount returns 422 payment_method_disabled. Reconcile uncertain attempts before retry. See docs/lifecycle.md.
     parameters:
     - $ref: ../../components/headers/idempotency.yaml#/key
     requestBody:
@@ -29,12 +27,18 @@ payments:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/payment.yaml#/Payment
+              $ref: ../../components/schemas/payment.yaml#/IssuedPaymentResponse
             examples:
               qr:
                 $ref: ../../components/examples/payment.yaml#/Payment
               cod:
                 $ref: ../../components/examples/payment.yaml#/PaymentCod
+        headers:
+          X-Request-Id:
+            schema:
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
@@ -47,15 +51,36 @@ payments:
         $ref: ../../components/responses/errors.yaml#/E409
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
+      '200':
+        description: Existing payment or still-active QR attempt returned.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/IssuedPaymentResponse
+            examples:
+              qr:
+                $ref: ../../components/examples/payment.yaml#/Payment
+              cod:
+                $ref: ../../components/examples/payment.yaml#/PaymentCod
+        headers:
+          X-Request-Id:
+            schema:
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
 payments_paymentId:
   get:
     tags:
     - Payments
     operationId: getPayment
     summary: Read payment details and current status
-    description: Customer only. Scope to the authenticated customer. Primary live updates use WebSocket;
-      this endpoint remains available for initial load, reconnect refresh and polling fallback. An expired
-      QR can still receive a late transfer.
+    description: Customer only. Scope to the authenticated customer. Primary live updates use WebSocket; this endpoint
+      remains available for initial load, reconnect refresh and polling fallback. An expired QR can still receive a
+      late transfer. This read returns the current recoveryAction without issuing a link, changing a deadline or reserving stock.
     parameters:
     - in: path
       name: paymentId
@@ -69,10 +94,28 @@ payments_paymentId:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/payment.yaml#/Payment
+              $ref: ../../components/schemas/payment.yaml#/PaymentReadResponse
             examples:
-              sample:
-                $ref: ../../components/examples/payment.yaml#/Payment
+              initial:
+                $ref: ../../components/examples/payment.yaml#/ReadInitial
+              active:
+                $ref: ../../components/examples/payment.yaml#/ReadActive
+              expiredAttempt:
+                $ref: ../../components/examples/payment.yaml#/ReadExpiredAttempt
+              reconciling:
+                $ref: ../../components/examples/payment.yaml#/ReadReconciling
+              paid:
+                $ref: ../../components/examples/payment.yaml#/ReadPaid
+              cancelled:
+                $ref: ../../components/examples/payment.yaml#/ReadCancelled
+              expiredPayment:
+                $ref: ../../components/examples/payment.yaml#/ReadExpiredPayment
+              failed:
+                $ref: ../../components/examples/payment.yaml#/ReadFailed
+              ineligible:
+                $ref: ../../components/examples/payment.yaml#/ReadIneligible
+              cod:
+                $ref: ../../components/examples/payment.yaml#/ReadCod
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
@@ -87,9 +130,8 @@ payments_paymentId_qr_codes:
     - Payments
     operationId: regenerateQr
     summary: Issue a replacement QR
-    description: Customer only. Scope to the authenticated customer. Only for expired, unpaid qr sessions
-      on payable orders. Return 422 for cod payments. Issue a fresh reference for ten minutes. Retain old
-      references for reconciliation.
+    description: Customer owning an eligible unpaid QR order. Replay active attempt or issue one successor after expiry.
+      Reuse the hold or atomically reacquire stock. A provider failure does not extend the hold. COD returns 422.
     parameters:
     - in: path
       name: paymentId
@@ -104,10 +146,16 @@ payments_paymentId_qr_codes:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/payment.yaml#/Payment
+              $ref: ../../components/schemas/payment.yaml#/ActiveQrPaymentResponse
             examples:
               sample:
                 $ref: ../../components/examples/payment.yaml#/Payment
+        headers:
+          X-Request-Id:
+            schema:
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
@@ -120,14 +168,33 @@ payments_paymentId_qr_codes:
         $ref: ../../components/responses/errors.yaml#/E409
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
+      '200':
+        description: Existing payment or still-active QR attempt returned.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/ActiveQrPaymentResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/payment.yaml#/Payment
+        headers:
+          X-Request-Id:
+            schema:
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
 payment_transactions:
   get:
     tags:
     - Payments
     operationId: customerTransactions
     summary: List customer payment transactions
-    description: Customer only. Scope to the authenticated customer. Each order belongs to a single store.
-      Newest recording first, then transaction ID descending. Apply ownership before filtering or projection.
+    description: Customer only. Scope to the authenticated customer. Each order belongs to a single store. Newest recording
+      first, then transaction ID descending. Apply ownership before filtering or projection.
     parameters:
     - $ref: ../../components/parameters/pagination.yaml#/page
     - $ref: ../../components/parameters/pagination.yaml#/size

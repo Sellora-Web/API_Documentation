@@ -4,7 +4,8 @@ auth_logout:
     - Auth
     operationId: logoutUser
     summary: Revoke refresh token(s) and sign out
-    description: Authenticated endpoint. Revokes the supplied refresh token, or all active sessions when allSessions is true.
+    description: Invalidate the current access and refresh session. No body required. Legacy allSessions has the same
+      effect for a single-session account.
     requestBody:
       required: false
       content:

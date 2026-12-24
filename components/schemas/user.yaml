@@ -69,10 +69,8 @@ UserProfile:
       type: array
       items:
         $ref: ./user.yaml#/Role
-    storeMemberships:
-      type: array
-      items:
-        $ref: ./user.yaml#/StoreMembership
+      minItems: 1
+      maxItems: 1
     status:
       $ref: ./user.yaml#/UserStatus
     createdAt:
@@ -85,7 +83,6 @@ UserProfile:
   - emailVerified
   - fullName
   - roles
-  - storeMemberships
   - status
   - createdAt
 UpdateProfileRequest:
@@ -154,6 +151,7 @@ AdminCreateUserRequest:
         $ref: ./user.yaml#/Role
       example:
       - SELLER
+      maxItems: 1
     emailVerified:
       type: boolean
       default: true
@@ -376,6 +374,17 @@ MediaPresignRequest:
   - purpose
   - contentType
   - sizeBytes
+  allOf:
+  - if:
+      properties:
+        purpose:
+          enum:
+          - store_logo
+          - store_banner
+          - product_image
+    then:
+      required:
+      - storeId
 MediaPresignResponse:
   type: object
   additionalProperties: false
@@ -386,7 +395,7 @@ MediaPresignResponse:
     uploadUrl:
       type: string
       format: uri
-      example: https://r2.example.com/presigned-put-url
+      example: https://api.cloudinary.com/v1_1/example/image/upload
     publicUrl:
       type: string
       format: uri
@@ -395,8 +404,13 @@ MediaPresignResponse:
       type: string
       format: date-time
       example: '2026-04-15T09:10:00Z'
+    uploadFields:
+      type: object
+      additionalProperties:
+        type: string
   required:
   - objectKey
   - uploadUrl
   - publicUrl
   - expiresAt
+  - uploadFields

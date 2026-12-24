@@ -257,36 +257,10 @@ Product:
     publishedDescription:
       type: string
       example: Spicy lemongrass beef noodle soup with brisket and pork knuckle.
-    imageUrl:
-      type: string
-      format: uri
-      example: https://cdn.example.com/stores/str-101/products/prd-101.webp
-    priceMinor:
-      type: integer
-      minimum: 0
-      example: 55000
-      description: Base price in minor units (VND 0 decimals; 55000 = 55,000 VND).
     currency:
       type: string
       pattern: ^[A-Z]{3}$
       example: VND
-    stockQuantity:
-      type: integer
-      minimum: 0
-      example: 40
-    reservedQuantity:
-      type: integer
-      minimum: 0
-      example: 3
-    availableStock:
-      type: integer
-      minimum: 0
-      description: stockQuantity minus reservedQuantity.
-      example: 37
-    lowStockThreshold:
-      type: integer
-      minimum: 0
-      example: 5
     allowNote:
       type: boolean
       example: true
@@ -308,21 +282,28 @@ Product:
       type: string
       format: date-time
       example: '2026-04-15T08:30:00Z'
+    variants:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/Variant
+      minItems: 1
+    images:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/ProductImage
   required:
   - productId
   - storeId
   - categoryId
   - name
-  - priceMinor
   - currency
-  - stockQuantity
-  - reservedQuantity
-  - availableStock
   - allowNote
   - availability
   - modifierGroups
   - createdAt
   - updatedAt
+  - variants
+  - images
 CreateProductRequest:
   type: object
   additionalProperties: false
@@ -338,22 +319,6 @@ CreateProductRequest:
     publishedDescription:
       type: string
       maxLength: 2000
-    imageUrl:
-      type: string
-      format: uri
-    priceMinor:
-      type: integer
-      minimum: 0
-      example: 55000
-    stockQuantity:
-      type: integer
-      minimum: 0
-      default: 0
-      example: 40
-    lowStockThreshold:
-      type: integer
-      minimum: 0
-      default: 5
     allowNote:
       type: boolean
       default: true
@@ -372,10 +337,15 @@ CreateProductRequest:
       type: array
       items:
         $ref: ./catalog.yaml#/ModifierGroupInput
+    variants:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/VariantInput
+      minItems: 1
   required:
   - categoryId
   - name
-  - priceMinor
+  - variants
 UpdateProductRequest:
   type: object
   additionalProperties: false
@@ -390,15 +360,6 @@ UpdateProductRequest:
     publishedDescription:
       type: string
       maxLength: 2000
-    imageUrl:
-      type: string
-      format: uri
-    priceMinor:
-      type: integer
-      minimum: 0
-    lowStockThreshold:
-      type: integer
-      minimum: 0
     allowNote:
       type: boolean
     availability:
@@ -418,6 +379,7 @@ UpdateInventoryRequest:
       type: integer
       minimum: 0
       example: 50
+      description: Uncommitted on-hand variant quantity; must be at least reservedQuantity.
     availability:
       type: string
       enum:
@@ -432,8 +394,12 @@ UpdateInventoryRequest:
       type: string
       maxLength: 255
       example: Morning restock
+    expectedRevision:
+      type: integer
+      minimum: 0
   required:
   - stockQuantity
+  - expectedRevision
 ProductPage:
   type: object
   additionalProperties: false
@@ -442,6 +408,276 @@ ProductPage:
       type: array
       items:
         $ref: ./catalog.yaml#/Product
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+VariantInput:
+  type: object
+  additionalProperties: false
+  properties:
+    sku:
+      type: string
+      minLength: 1
+    name:
+      type: string
+      minLength: 1
+    attributes:
+      type: object
+      additionalProperties:
+        type: string
+        minLength: 1
+    priceMinor:
+      type: integer
+      minimum: 1
+    stockQuantity:
+      type: integer
+      minimum: 0
+    status:
+      type: string
+      enum:
+      - active
+      - archived
+  required:
+  - sku
+  - name
+  - attributes
+  - priceMinor
+  - stockQuantity
+  - status
+Variant:
+  type: object
+  additionalProperties: false
+  properties:
+    sku:
+      type: string
+      minLength: 1
+    name:
+      type: string
+      minLength: 1
+    attributes:
+      type: object
+      additionalProperties:
+        type: string
+        minLength: 1
+    priceMinor:
+      type: integer
+      minimum: 1
+    stockQuantity:
+      type: integer
+      minimum: 0
+    status:
+      type: string
+      enum:
+      - active
+      - archived
+    variantId:
+      type: string
+      minLength: 1
+    productId:
+      type: string
+      minLength: 1
+    reservedQuantity:
+      type: integer
+      minimum: 0
+    availableQuantity:
+      type: integer
+      minimum: 0
+    availability:
+      $ref: ./catalog.yaml#/ProductAvailability
+    revision:
+      type: integer
+      minimum: 0
+    lowStockThreshold:
+      type: integer
+      minimum: 0
+  required:
+  - sku
+  - name
+  - attributes
+  - priceMinor
+  - stockQuantity
+  - status
+  - variantId
+  - productId
+  - reservedQuantity
+  - availableQuantity
+  - availability
+  - revision
+PublicVariant:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      type: string
+      minLength: 1
+    attributes:
+      type: object
+      additionalProperties:
+        type: string
+        minLength: 1
+    priceMinor:
+      type: integer
+      minimum: 1
+    variantId:
+      type: string
+      minLength: 1
+    productId:
+      type: string
+      minLength: 1
+    availableQuantity:
+      type: integer
+      minimum: 0
+    availability:
+      $ref: ./catalog.yaml#/ProductAvailability
+  required:
+  - name
+  - attributes
+  - priceMinor
+  - variantId
+  - productId
+  - availableQuantity
+  - availability
+ProductImage:
+  type: object
+  additionalProperties: false
+  properties:
+    imageId:
+      type: string
+      minLength: 1
+    publicUrl:
+      type: string
+      format: uri
+    position:
+      type: integer
+      minimum: 0
+  required:
+  - imageId
+  - publicUrl
+  - position
+PublicProduct:
+  type: object
+  additionalProperties: false
+  properties:
+    productId:
+      type: string
+      example: prd-101
+    storeId:
+      type: string
+      example: str-101
+    categoryId:
+      type: string
+      example: cat-101
+    name:
+      type: string
+      example: Bun Bo Hue Special
+    publishedDescription:
+      type: string
+      example: Spicy lemongrass beef noodle soup with brisket and pork knuckle.
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      example: VND
+    allowNote:
+      type: boolean
+      example: true
+    availability:
+      $ref: ./catalog.yaml#/ProductAvailability
+    modifierGroups:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/ModifierGroup
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:00:00Z'
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:30:00Z'
+    variants:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/PublicVariant
+      minItems: 1
+    images:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/ProductImage
+  required:
+  - productId
+  - storeId
+  - categoryId
+  - name
+  - currency
+  - allowNote
+  - availability
+  - modifierGroups
+  - createdAt
+  - updatedAt
+  - variants
+  - images
+PublicProductPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/PublicProduct
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+Adjustment:
+  type: object
+  additionalProperties: false
+  properties:
+    variantId:
+      type: string
+      minLength: 1
+    previousQuantity:
+      type: integer
+      minimum: 0
+    updatedQuantity:
+      type: integer
+      minimum: 0
+    delta:
+      type: integer
+    reason:
+      type: string
+      minLength: 1
+    actorId:
+      type: string
+      minLength: 1
+    recordedAt:
+      type: string
+      format: date-time
+    orderItemId:
+      type: string
+      minLength: 1
+      description: Required alongside orderId for failed-delivery inventory restoration.
+    orderId:
+      type: string
+      minLength: 1
+  required:
+  - variantId
+  - previousQuantity
+  - updatedQuantity
+  - delta
+  - reason
+  - actorId
+  - recordedAt
+AdjustmentPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./catalog.yaml#/Adjustment
     pagination:
       $ref: ./common.yaml#/Page
   required:

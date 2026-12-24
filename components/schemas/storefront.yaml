@@ -26,9 +26,9 @@ StorefrontProductSummary:
       example: https://cdn.example.com/stores/str-101/products/prd-101.webp
     priceMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 55000
-      description: Base price in integer minor units (VND 0 decimals).
+      description: Lowest visible variant price in VND.
     currency:
       type: string
       pattern: ^[A-Z]{3}$
@@ -37,6 +37,7 @@ StorefrontProductSummary:
       type: integer
       minimum: 0
       example: 37
+      description: Sum of visible variants’ availableQuantity.
     availability:
       $ref: ./catalog.yaml#/ProductAvailability
     soldCount:
@@ -54,7 +55,6 @@ StorefrontProductSummary:
   - availableStock
   - availability
   - soldCount
-
 StorefrontProductPage:
   type: object
   additionalProperties: false
@@ -68,7 +68,6 @@ StorefrontProductPage:
   required:
   - items
   - pagination
-
 HomepageResponse:
   type: object
   additionalProperties: false
@@ -76,7 +75,7 @@ HomepageResponse:
     featuredStores:
       type: array
       items:
-        $ref: ./store.yaml#/Store
+        $ref: ./store.yaml#/PublicStore
     bestSellingProducts:
       type: array
       items:
@@ -84,7 +83,6 @@ HomepageResponse:
   required:
   - featuredStores
   - bestSellingProducts
-
 ProductRecommendationList:
   type: object
   additionalProperties: false

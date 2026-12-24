@@ -152,3 +152,28 @@ Escalation:
   - escalationId
   - sessionId
   - status
+KnowledgeDocument:
+  type: object
+  additionalProperties: false
+  properties:
+    documentId:
+      type: string
+      minLength: 1
+    storeId:
+      type: string
+      minLength: 1
+    name:
+      type: string
+      minLength: 1
+    status:
+      type: string
+      enum:
+      - received
+      - processing
+      - ready
+      - failed
+  required:
+  - documentId
+  - storeId
+  - name
+  - status

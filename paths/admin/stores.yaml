@@ -4,13 +4,14 @@ stores:
     - Admin
     operationId: adminCreateStore
     summary: Create a new store or branch (active immediately)
-    description: Admin only. Creates a store/branch in active status with no approval queue. Assign seller managers via /members.
+    description: Admin provisions an active store for the specified seller owner. Seller-created stores require no approval.
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/store.yaml#/CreateStoreRequest
+            allOf:
+            - $ref: ../../components/schemas/store.yaml#/AdminCreateStoreRequest
     responses:
       '201':
         description: Store created and active.
@@ -91,7 +92,8 @@ stores_storeId_status:
     - Admin
     operationId: adminUpdateStoreStatus
     summary: Activate or suspend a store/branch
-    description: Admin only. Switches a store between active and suspended operational states.
+    description: Admin only. Suspension blocks new orders and public discovery. The owning seller can continue processing
+      existing orders.
     parameters:
     - in: path
       name: storeId
@@ -128,7 +130,8 @@ stores_storeId_members:
     - Admin
     operationId: adminAssignStoreMember
     summary: Assign or update a seller/staff member for a store
-    description: Admin only. Upserts the user's membership role (OWNER, MANAGER, STAFF) and active/inactive state on the store.
+    description: Future enhancement outside MVP. Admin only. Upserts the user's membership role (OWNER, MANAGER, STAFF)
+      and active/inactive state on the store.
     parameters:
     - in: path
       name: storeId
@@ -159,3 +162,4 @@ stores_storeId_members:
         $ref: ../../components/responses/errors.yaml#/E404
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
+    x-release-stage: deferred

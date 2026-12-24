@@ -1,16 +1,16 @@
 OrderStatus:
   type: string
-  description: Order lifecycle status. QR orders start in pending_payment until settled or expired after 10 minutes; COD orders start in pending.
-  example: pending_payment
+  description: Independent fulfillment state. Both methods begin pending. See docs/lifecycle.md.
+  example: confirmed
   enum:
-  - pending_payment
   - pending
   - confirmed
   - preparing
   - delivering
+  - delivered
   - completed
   - cancelled
-
+  - delivery_failed
 SellerOrderTransitionStatus:
   type: string
   description: Allowed target statuses when a seller advances or cancels an order.
@@ -19,9 +19,9 @@ SellerOrderTransitionStatus:
   - confirmed
   - preparing
   - delivering
-  - completed
+  - delivered
   - cancelled
-
+  - delivery_failed
 OrderDeliveryAddress:
   type: object
   additionalProperties: false
@@ -61,33 +61,6 @@ OrderDeliveryAddress:
   - addressLine
   - latitude
   - longitude
-
-OrderItemInput:
-  type: object
-  additionalProperties: false
-  properties:
-    productId:
-      type: string
-      example: prd-101
-    quantity:
-      type: integer
-      minimum: 1
-      maximum: 99
-      example: 2
-    modifierOptionIds:
-      type: array
-      items:
-        type: string
-      example:
-      - mo-101
-    note:
-      type: string
-      maxLength: 255
-      example: Less spicy
-  required:
-  - productId
-  - quantity
-
 OrderItem:
   type: object
   additionalProperties: false
@@ -107,11 +80,11 @@ OrderItem:
       example: https://cdn.example.com/stores/str-101/products/prd-101.webp
     basePriceMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 55000
     unitPriceMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 65000
     quantity:
       type: integer
@@ -119,7 +92,7 @@ OrderItem:
       example: 2
     lineTotalMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 130000
     note:
       type: string
@@ -128,6 +101,14 @@ OrderItem:
       type: array
       items:
         $ref: ./cart.yaml#/SelectedModifier
+    variantId:
+      type: string
+      minLength: 1
+    variantAttributes:
+      type: object
+      additionalProperties:
+        type: string
+        minLength: 1
   required:
   - orderItemId
   - productId
@@ -137,7 +118,8 @@ OrderItem:
   - quantity
   - lineTotalMinor
   - selectedModifiers
-
+  - variantId
+  - variantAttributes
 OrderStatusEvent:
   type: object
   additionalProperties: false
@@ -154,7 +136,6 @@ OrderStatusEvent:
   required:
   - status
   - changedAt
-
 CreateOrderRequest:
   type: object
   additionalProperties: false
@@ -172,22 +153,18 @@ CreateOrderRequest:
       type: string
       maxLength: 500
       example: Call upon arrival at lobby.
-    useActiveCart:
-      type: boolean
-      default: true
-      description: When true and items is omitted, creates the order from the customer's active cart and clears it on success.
-      example: true
-    items:
-      type: array
-      minItems: 1
-      description: Explicit order lines. Required when useActiveCart is false.
-      items:
-        $ref: ./order.yaml#/OrderItemInput
+    cartId:
+      type: string
+      minLength: 1
+    acceptedPriceRevision:
+      type: string
+      minLength: 1
   required:
   - storeId
   - addressId
   - paymentMethod
-
+  - cartId
+  - acceptedPriceRevision
 CancelOrderRequest:
   type: object
   additionalProperties: false
@@ -196,7 +173,9 @@ CancelOrderRequest:
       type: string
       maxLength: 500
       example: Changed delivery time.
-
+      minLength: 1
+  required:
+  - reason
 UpdateOrderStatusRequest:
   type: object
   additionalProperties: false
@@ -207,9 +186,26 @@ UpdateOrderStatusRequest:
       type: string
       maxLength: 500
       example: Order is now being prepared in the kitchen.
+    expectedRevision:
+      type: integer
+      minimum: 0
   required:
   - status
-
+  - expectedRevision
+  allOf:
+  - if:
+      properties:
+        status:
+          enum:
+          - cancelled
+          - delivery_failed
+    then:
+      required:
+      - note
+      properties:
+        note:
+          type: string
+          minLength: 1
 OrderSummary:
   type: object
   additionalProperties: false
@@ -248,16 +244,13 @@ OrderSummary:
       example: 2
     subtotalMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 130000
-    deliveryFeeMinor:
-      type: integer
-      minimum: 0
-      example: 20000
     totalMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 150000
+      description: Immutable sum of line totals in VND. No shipping charges in MVP.
     currency:
       type: string
       pattern: ^[A-Z]{3}$
@@ -265,7 +258,7 @@ OrderSummary:
     paymentExpiresAt:
       type: string
       format: date-time
-      description: Stock reservation and QR payment deadline (10 minutes after creation for QR orders).
+      description: Authoritative deadline of the current issued QR attempt only.
       example: '2026-04-15T09:10:00Z'
     createdAt:
       type: string
@@ -275,6 +268,21 @@ OrderSummary:
       type: string
       format: date-time
       example: '2026-04-15T09:00:00Z'
+    revision:
+      type: integer
+      minimum: 0
+    reservationExpiresAt:
+      type: string
+      format: date-time
+    completionDueAt:
+      type: string
+      format: date-time
+    codConfirmationDueAt:
+      type: string
+      format: date-time
+    paymentId:
+      type: string
+      minLength: 1
   required:
   - orderId
   - storeId
@@ -286,12 +294,12 @@ OrderSummary:
   - payable
   - itemCount
   - subtotalMinor
-  - deliveryFeeMinor
   - totalMinor
   - currency
   - createdAt
   - updatedAt
-
+  - revision
+  - paymentId
 Order:
   type: object
   additionalProperties: false
@@ -330,16 +338,13 @@ Order:
       example: Changed delivery time.
     subtotalMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 130000
-    deliveryFeeMinor:
-      type: integer
-      minimum: 0
-      example: 20000
     totalMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 150000
+      description: Immutable sum of line totals in VND. No shipping charges in MVP.
     currency:
       type: string
       pattern: ^[A-Z]{3}$
@@ -356,7 +361,7 @@ Order:
     paymentExpiresAt:
       type: string
       format: date-time
-      description: Stock reservation and QR payment deadline (10 minutes after creation for QR orders).
+      description: Authoritative deadline of the current issued QR attempt only.
       example: '2026-04-15T09:10:00Z'
     createdAt:
       type: string
@@ -366,6 +371,21 @@ Order:
       type: string
       format: date-time
       example: '2026-04-15T09:00:00Z'
+    revision:
+      type: integer
+      minimum: 0
+    reservationExpiresAt:
+      type: string
+      format: date-time
+    completionDueAt:
+      type: string
+      format: date-time
+    codConfirmationDueAt:
+      type: string
+      format: date-time
+    paymentId:
+      type: string
+      minLength: 1
   required:
   - orderId
   - storeId
@@ -378,14 +398,14 @@ Order:
   - deliveryMode
   - deliveryAddress
   - subtotalMinor
-  - deliveryFeeMinor
   - totalMinor
   - currency
   - items
   - statusHistory
   - createdAt
   - updatedAt
-
+  - revision
+  - paymentId
 OrderPage:
   type: object
   additionalProperties: false
@@ -399,7 +419,6 @@ OrderPage:
   required:
   - items
   - pagination
-
 CustomerDashboard:
   type: object
   additionalProperties: false
@@ -436,10 +455,21 @@ CustomerDashboard:
       type: integer
       minimum: 0
       example: 1850000
+      description: Sum of allocated paid amounts once per owned order in the reporting period.
     currency:
       type: string
       pattern: ^[A-Z]{3}$
       example: VND
+    ordersByStatus:
+      type: object
+      additionalProperties:
+        type: integer
+        minimum: 0
+    paymentsByStatus:
+      type: object
+      additionalProperties:
+        type: integer
+        minimum: 0
   required:
   - totalOrders
   - pendingOrders
@@ -448,3 +478,5 @@ CustomerDashboard:
   - cancelledOrders
   - totalSpentMinor
   - currency
+  - ordersByStatus
+  - paymentsByStatus

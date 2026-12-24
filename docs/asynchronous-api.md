@@ -1,15 +1,21 @@
-# Status updates
+# STOMP over WebSocket
 
-**Confirmed transport: WebSocket.** Real-time order, payment and notification updates use WebSocket as the primary transport. The documented HTTP reads remain available for initial page load, reconnect refresh and fallback polling when a WebSocket connection cannot be established.
+Use STOMP 1.2 at /api/v1/shared/events over WSS in deployment. The [AsyncAPI contract](../asyncapi.yaml) describes server sends. The transport uses STOMP frames inside WebSocket. No custom protocol binding is required.
 
-**WebSocket contract.** Proposed connection at `/api/v1/shared/events` over WSS using a short-lived, authenticated session (Spring WebSocket with STOMP recommended; finalize framing protocol and JWT handshake flow with backend). Validate session and origin on connection and validate each subscription against the current principal. Customer payment subscriptions require order ownership. Inbox subscriptions are limited to the recipient. Revoke subscriptions on logout or access changes.
+CONNECT carries accept-version:1.2, negotiated heart-beat and Authorization: Bearer <access token> in STOMP headers. Verify origin, token, active session and account before CONNECTED. Reject invalid auth with ERROR and close. Authenticate each reconnect. Enforce current session and destination scope on SUBSCRIBE, SEND and outbound delivery, including passive subscriptions. From replacement login or logout onward, suppress all private and store events for the revoked session. Close the socket, invalidate its subscriptions or perform equivalent session-aware routing. Reconnect requires fresh authorization.
 
-| Event | Proposed payload fields |
-|---|---|
-| payment.status.changed | eventId, occurredAt, paymentId, status |
-| payment.qr.expired | eventId, occurredAt, paymentId, expiresAt |
-| notification.created | eventId, occurredAt, notificationId, type |
+| Destination | Authorized subscriber | State recovery |
+|---|---|---|
+| /user/queue/payments | Authenticated payment owner | getPayment and customerTransactions |
+| /user/queue/orders | Customer owning the order | listCustomerOrders, getCustomerOrder |
+| /topic/stores/{storeId}/orders | Authenticated seller owning that store | listSellerStoreOrders, getSellerStoreOrder |
+| /user/queue/notifications | Current recipient | listNotifications, getUnreadCount |
+| /user/queue/chat | Authorized participant in the session or owning seller handling escalation | listMessages or listStoreSupportMessages |
 
-IDs are strings, times are RFC 3339 timestamps, and status and type use the REST enums. Reconnect with backoff, authenticate again, reload current REST state and deduplicate by eventId.
+Resolve private destinations from the principal. Authorize each SUBSCRIBE. Deny client SEND to notification destinations; all business commands use REST. Filter recipients before publication. Store events carry identifiers and state; payment credentials, addresses and transcript text must never be broadcast.
 
-**HTTP polling fallback.** Only used when WebSocket is unavailable or disconnected: read the customer payment resource every five seconds while pending (`qr`), stop at `expiresAt` or on `paid`, `failed`, `cancelled`, `expired` or `under_review`, and refresh once at expiry. While the inbox is visible without a live socket, refresh its first page every 30 seconds. Pause in background tabs, stop on logout and back off on transient failures.
+Negotiate heartbeats using client/server settings. Detect a missed negotiated heartbeat with transport tolerance. On disconnect reconnect with bounded exponential backoff and jitter, authenticate, resubscribe and refresh resources. Deduplicate eventId; ignore older revisions of the same resource. A revision gap triggers a REST refresh. Events indicate changes and REST supplies current state.
+
+Without a live session, poll active QR payments every five seconds and refresh at both deadlines. Stop displaying at minute nine; continue checking settlement through minute ten. Refresh visible inbox every 30 seconds. Poll active order/chat detail with bounded backoff while visible, stop on terminal states or logout, pause in background and refresh on return. Guest chat uses its capability and REST history. No continuous inventory or dashboard broadcast.
+
+Fixed order events carry their resulting state: created/pending, cancelled/cancelled, delivered/delivered and completed/completed. The generic update carries the transition state. Payment confirmation, failure and attempt expiry identify the transition by eventType; refresh getPayment for the current allocation and attempt.

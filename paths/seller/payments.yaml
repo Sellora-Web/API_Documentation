@@ -4,8 +4,9 @@ payment_transactions:
     - Payments
     operationId: sellerTransactions
     summary: List seller payment transactions
-    description: Seller only. Scope to authorized store orders. Each order belongs to a single store.
-      Newest recording first, then transaction ID descending. Apply ownership before filtering or projection.
+    description: Return matched order transactions and verified abnormal receipts attributable to this seller’s merchant
+      configuration. Apply owner checks before filters, counts and allowed projection; never expose another seller’s
+      receipts.
     parameters:
     - $ref: ../../components/parameters/pagination.yaml#/page
     - $ref: ../../components/parameters/pagination.yaml#/size
@@ -30,3 +31,175 @@ payment_transactions:
         $ref: ../../components/responses/errors.yaml#/E401
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
+settings:
+  get:
+    tags:
+    - Stores
+    operationId: getStorePaymentSettings
+    summary: Read safe connection status and enabled methods
+    description: Store owner only. QR requires validated credentials. With no valid method the store cannot accept new
+      orders.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    responses:
+      '200':
+        description: Read safe connection status and enabled methods
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/StorePaymentSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  put:
+    tags:
+    - Stores
+    operationId: setStorePaymentMethods
+    summary: Set accepted payment methods
+    description: Store owner only. QR requires validated credentials. With no valid method the store cannot accept new
+      orders.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              qrEnabled:
+                type: boolean
+              codEnabled:
+                type: boolean
+            required:
+            - qrEnabled
+            - codEnabled
+    responses:
+      '200':
+        description: Set accepted payment methods
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/StorePaymentSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+payos:
+  put:
+    tags:
+    - Payments
+    operationId: connectStorePayOS
+    summary: Connect or rotate payOS merchant credentials
+    description: Owner only. Submit a fresh configuration revision; poll payment settings for verification_pending, validated or invalid.
+      Enable QR only after the registration result and authenticated probe agree. COD is independent.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              clientId:
+                type: string
+                minLength: 1
+                writeOnly: true
+              apiKey:
+                type: string
+                minLength: 1
+                writeOnly: true
+              checksumKey:
+                type: string
+                minLength: 1
+                writeOnly: true
+            required:
+            - clientId
+            - apiKey
+            - checksumKey
+    responses:
+      '200':
+        description: Connect or rotate payOS merchant credentials
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/StorePaymentSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  delete:
+    tags:
+    - Stores
+    operationId: disconnectStorePayOS
+    summary: Disconnect payOS for new attempts
+    description: Owner only. Disable new QR issuance and invalidate pending activation. Return disconnected status; retain old revision evidence for outstanding payments.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    responses:
+      '200':
+        description: Disconnect payOS for new attempts
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/payment.yaml#/StorePaymentSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

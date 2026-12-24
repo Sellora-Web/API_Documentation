@@ -4,7 +4,7 @@ cart:
     - Cart
     operationId: getCustomerCart
     summary: Read current customer single-store shopping cart
-    description: Customer only. Returns the active single-store cart with resolved product prices, selected modifiers and subtotal in minor units.
+    description: Return the authenticated customer’s cart for this store.
     responses:
       '200':
         description: Successful response.
@@ -16,12 +16,19 @@ cart:
         $ref: ../../components/responses/errors.yaml#/E401
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
   delete:
     tags:
     - Cart
     operationId: clearCustomerCart
     summary: Clear the entire shopping cart
-    description: Customer only. Removes all items and resets the single-store cart binding.
+    description: Explicitly clear only the owned cart for this store.
     responses:
       '204':
         description: Cart cleared.
@@ -29,14 +36,21 @@ cart:
         $ref: ../../components/responses/errors.yaml#/E401
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
-
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
 cart_items:
   post:
     tags:
     - Cart
     operationId: addCartItem
     summary: Add a product with modifiers to the shopping cart
-    description: Customer only. Validates product availability, modifier group constraints (minSelect/maxSelect/required) and single-store rule. Returns 409 if the cart contains items from a different store and replaceCart is false.
+    description: Create or reuse the owned store cart and add a variant belonging to the store and product. Validate
+      modifiers and notes. Adding never reserves stock or clears other carts.
     requestBody:
       required: true
       content:
@@ -62,15 +76,28 @@ cart_items:
         $ref: ../../components/responses/errors.yaml#/E409
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
-
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
 cart_items_itemId:
   patch:
     tags:
     - Cart
     operationId: updateCartItem
     summary: Update quantity, modifiers or note for a cart item
-    description: Customer only. Re-validates modifier constraints and available stock before updating the line.
+    description: Update quantity, modifiers or note on a line in the owned store cart. Reprice the cart and issue its
+      current priceRevision.
     parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
     - in: path
       name: itemId
       required: true
@@ -107,8 +134,14 @@ cart_items_itemId:
     - Cart
     operationId: removeCartItem
     summary: Remove an item from the shopping cart
-    description: Customer only. Removes the item and returns the recalculated cart.
+    description: Remove the specified line from this store cart only.
     parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
     - in: path
       name: itemId
       required: true
@@ -128,3 +161,43 @@ cart_items_itemId:
         $ref: ../../components/responses/errors.yaml#/E403
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
+carts:
+  get:
+    tags:
+    - Orders
+    operationId: listCustomerCarts
+    summary: List my store carts
+    description: Authenticated customer only; page of store-specific carts.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    responses:
+      '200':
+        description: List my store carts
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: ../../components/schemas/cart.yaml#/Cart
+                pagination:
+                  $ref: ../../components/schemas/common.yaml#/Page
+              required:
+              - items
+              - pagination
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

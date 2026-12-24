@@ -25,7 +25,6 @@ SelectedModifier:
   - optionId
   - optionName
   - priceDeltaMinor
-
 CartItem:
   type: object
   additionalProperties: false
@@ -45,11 +44,11 @@ CartItem:
       example: https://cdn.example.com/stores/str-101/products/prd-101.webp
     basePriceMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 55000
     unitPriceMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 65000
       description: basePriceMinor plus sum of selectedModifiers priceDeltaMinor.
     quantity:
@@ -58,7 +57,7 @@ CartItem:
       example: 2
     lineTotalMinor:
       type: integer
-      minimum: 0
+      minimum: 1
       example: 130000
       description: unitPriceMinor multiplied by quantity.
     note:
@@ -69,6 +68,9 @@ CartItem:
       type: array
       items:
         $ref: ./cart.yaml#/SelectedModifier
+    variantId:
+      type: string
+      minLength: 1
   required:
   - itemId
   - productId
@@ -78,17 +80,15 @@ CartItem:
   - quantity
   - lineTotalMinor
   - selectedModifiers
-
+  - variantId
 Cart:
   type: object
   additionalProperties: false
   properties:
     storeId:
-      type:
-      - string
-      - 'null'
-      example: str-101
-      description: Active single-store scope of the cart, or null when the cart is empty.
+      type: string
+      minLength: 1
+      description: Owning store of this persistent cart, including when empty.
     storeName:
       type:
       - string
@@ -114,6 +114,12 @@ Cart:
       type: string
       format: date-time
       example: '2026-04-15T09:00:00Z'
+    cartId:
+      type: string
+      minLength: 1
+    priceRevision:
+      type: string
+      minLength: 1
   required:
   - storeId
   - totalItems
@@ -121,14 +127,12 @@ Cart:
   - currency
   - items
   - updatedAt
-
+  - cartId
+  - priceRevision
 AddCartItemRequest:
   type: object
   additionalProperties: false
   properties:
-    storeId:
-      type: string
-      example: str-101
     productId:
       type: string
       example: prd-101
@@ -148,16 +152,15 @@ AddCartItemRequest:
       type: string
       maxLength: 255
       example: Less spicy, no spring onions
-    replaceCart:
-      type: boolean
-      default: false
-      description: When true, clears existing items if the cart belongs to another store. When false, cross-store add returns 409.
-      example: false
+    variantId:
+      type: string
+      minLength: 1
   required:
-  - storeId
   - productId
   - quantity
-
+  - variantId
+  description: Variant and product must match the path store. Create the cart on first add. Validate item note rules
+    and modifiers.
 UpdateCartItemRequest:
   type: object
   additionalProperties: false

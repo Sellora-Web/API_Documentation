@@ -1,0 +1,137 @@
+sessions:
+  post:
+    tags:
+    - Chatbot
+    operationId: createGuestChat
+    summary: Start public-information chat
+    description: Issue a scoped guest capability; bind to a visible store. Only public catalog and policies are available.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              storeId:
+                type: string
+                minLength: 1
+            required:
+            - storeId
+    responses:
+      '201':
+        description: Start public-information chat
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                sessionId:
+                  type: string
+                  minLength: 1
+                guestToken:
+                  type: string
+                  minLength: 1
+              required:
+              - sessionId
+              - guestToken
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
+    security: []
+messages:
+  post:
+    tags:
+    - Chatbot
+    operationId: sendGuestMessage
+    summary: Send public chat message
+    description: Require the capability issued for this session. Reject private order, payment and account queries.
+      Scope retrieval to the public store.
+    parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/chatbot.yaml#/NewMessage
+    responses:
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
+      '200':
+        description: Send public chat message
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Message
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
+    security:
+    - GuestSession: []
+  get:
+    tags:
+    - Chatbot
+    operationId: listGuestMessages
+    summary: Read guest chat history
+    description: Require the capability issued for this session. Reject private order, payment and account queries.
+      Scope retrieval to the public store.
+    parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    responses:
+      '200':
+        description: Read guest chat history
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/MessagePage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+    security:
+    - GuestSession: []

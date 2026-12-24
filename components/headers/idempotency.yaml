@@ -7,5 +7,6 @@ key:
     example: checkout-attempt-001
     minLength: 1
     maxLength: 128
-  description: Scoped to principal, method and target for 24 hours. Identical retries replay the original
-    status and body. Changed payload or concurrent processing returns 409.
+  description: Scope by principal, method and target. Replay the original status/body for identical completed requests.
+    Changed payload or concurrent execution returns 409. Retention policy configurable; business transitions remain
+    single-effect.

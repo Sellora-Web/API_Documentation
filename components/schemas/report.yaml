@@ -86,6 +86,22 @@ SellerDashboard:
       type: array
       items:
         $ref: ./report.yaml#/TopProductMetric
+    ordersByStatus:
+      type: object
+      additionalProperties:
+        type: integer
+        minimum: 0
+    paymentsByStatus:
+      type: object
+      additionalProperties:
+        type: integer
+        minimum: 0
+    totalProducts:
+      type: integer
+      minimum: 0
+    pendingCodMinor:
+      type: integer
+      minimum: 0
   required:
   - storeId
   - from
@@ -97,6 +113,10 @@ SellerDashboard:
   - cancelledOrders
   - lowStockProducts
   - topProducts
+  - ordersByStatus
+  - paymentsByStatus
+  - totalProducts
+  - pendingCodMinor
 AdminDashboard:
   type: object
   additionalProperties: false
@@ -140,6 +160,26 @@ AdminDashboard:
       type: array
       items:
         $ref: ./report.yaml#/TopStoreMetric
+    ordersByStatus:
+      type: object
+      additionalProperties:
+        type: integer
+        minimum: 0
+    paymentsByStatus:
+      type: object
+      additionalProperties:
+        type: integer
+        minimum: 0
+    totalProducts:
+      type: integer
+      minimum: 0
+    pendingCodMinor:
+      type: integer
+      minimum: 0
+    topProducts:
+      type: array
+      items:
+        $ref: ./report.yaml#/TopProductMetric
   required:
   - from
   - to
@@ -151,3 +191,8 @@ AdminDashboard:
   - totalOrders
   - totalGmvMinor
   - topStores
+  - ordersByStatus
+  - paymentsByStatus
+  - totalProducts
+  - pendingCodMinor
+  - topProducts

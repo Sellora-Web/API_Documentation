@@ -105,6 +105,14 @@ Preferences:
     orderStatusEmail:
       type: boolean
       example: false
+    realtime:
+      type: boolean
+    orderConfirmationEmail:
+      type: boolean
+    paymentConfirmationEmail:
+      type: boolean
+    purchaseReceiptEmail:
+      type: boolean
   required:
   - orderStatusEmail
 NotificationPage:

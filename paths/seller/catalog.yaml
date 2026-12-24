@@ -180,7 +180,8 @@ products:
     - Catalog
     operationId: createProduct
     summary: Create a menu product with optional modifiers
-    description: Seller only. Creates a product inside an owned store with optional modifierGroups (Size, Topping, Sugar/Ice levels) and allowNote flag.
+    description: Store owner only. Each product must have a live variant; use a default variant with empty attributes
+      for a simple product. Validate unique SKU and attribute combination within the product.
     parameters:
     - in: path
       name: storeId
@@ -249,7 +250,7 @@ products_productId:
     - Catalog
     operationId: updateProduct
     summary: Update product metadata, pricing or visibility
-    description: Seller only. Use /inventory to adjust stockQuantity so audit logs are preserved.
+    description: Owning seller edits shared product information. Change prices and inventory on variants only.
     parameters:
     - in: path
       name: storeId
@@ -320,7 +321,8 @@ products_productId_modifiers:
     - Catalog
     operationId: replaceProductModifiers
     summary: Replace modifier groups and options for a product
-    description: Seller only. Atomically replaces Size, Topping, Sugar/Ice or other modifier groups attached to the product.
+    description: Seller only. Atomically replaces Size, Topping, Sugar/Ice or other modifier groups attached to the
+      product.
     parameters:
     - in: path
       name: storeId
@@ -363,8 +365,15 @@ products_productId_inventory:
     - Catalog
     operationId: updateProductInventory
     summary: Adjust product stock quantity and availability
-    description: Seller only. Rejects stockQuantity below currently reservedQuantity with 409. Writes an immutable inventory_logs audit row.
+    description: Owner only. Conditional variant stock adjustment with expectedRevision. Reject stock below reserved
+      quantity or stale revision with 409. Record immutable history once.
     parameters:
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
     - in: path
       name: storeId
       required: true
@@ -389,7 +398,234 @@ products_productId_inventory:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/catalog.yaml#/Product
+              $ref: ../../components/schemas/catalog.yaml#/Variant
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+createProductVariant:
+  post:
+    tags:
+    - Catalog
+    operationId: createProductVariant
+    summary: Add a purchasable variant
+    description: Store owner only. Each product must have a live variant; use a default variant with empty attributes
+      for a simple product. Validate unique SKU and attribute combination within the product.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/catalog.yaml#/VariantInput
+    responses:
+      '201':
+        description: Add a purchasable variant
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Variant
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+updateProductVariant:
+  patch:
+    tags:
+    - Stores
+    operationId: updateProductVariant
+    summary: Update variant price or attributes
+    description: Only the store owner. Preserve at least one variant, including a default for simple products. Archive
+      historical variants. Image list replacement verifies ownership of uploaded assets; omission detaches an image.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              sku:
+                type: string
+                minLength: 1
+              name:
+                type: string
+                minLength: 1
+              attributes:
+                type: object
+                additionalProperties:
+                  type: string
+                  minLength: 1
+              priceMinor:
+                type: integer
+                minimum: 1
+              status:
+                type: string
+                enum:
+                - active
+                - archived
+            required: []
+            minProperties: 1
+    responses:
+      '200':
+        description: Update variant price or attributes
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/Variant
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+listVariantAdjustments:
+  get:
+    tags:
+    - Stores
+    operationId: listVariantAdjustments
+    summary: List variant inventory history
+    description: Only the store owner. Preserve at least one variant, including a default for simple products. Archive
+      historical variants. Image list replacement verifies ownership of uploaded assets; omission detaches an image.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    responses:
+      '200':
+        description: List variant inventory history
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/catalog.yaml#/AdjustmentPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+replaceProductImages:
+  put:
+    tags:
+    - Stores
+    operationId: replaceProductImages
+    summary: Set ordered product images
+    description: Only the store owner. Preserve at least one variant, including a default for simple products. Archive
+      historical variants. Image list replacement verifies ownership of uploaded assets; omission detaches an image.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              imageIds:
+                type: array
+                items:
+                  type: string
+                  minLength: 1
+                uniqueItems: true
+            required:
+            - imageIds
+    responses:
+      '200':
+        description: Set ordered product images
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../../components/schemas/catalog.yaml#/ProductImage
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':

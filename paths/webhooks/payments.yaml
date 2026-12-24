@@ -4,11 +4,18 @@ payments:
     - Payments
     operationId: receivePaymentEvent
     summary: Receive a bank transfer callback
-    description: Verified payment provider only. Proposed wire format pending provider selection. Authenticate
-      the original request before trusting fields. Acknowledge only after durable acceptance. Verified
-      duplicates receive the same acknowledgment.
-    security:
-    - ProviderSignature: []
+    description: payOS callback authenticated by the signature over data in the request body. Resolve candidate merchant
+      configuration from the server-issued connection selector, or a stored attempt for legacy financial URLs.
+      Verify before trusting business fields. Follow the registration-probe classification in docs/lifecycle.md. Persist and deduplicate before acknowledgement.
+      See docs/lifecycle.md.
+    security: []
+    parameters:
+    - name: connection
+      in: query
+      description: Opaque nonsecret configuration-revision selector embedded in the registered URL by Sellora. Required for onboarding.
+      schema:
+        type: string
+        minLength: 1
     requestBody:
       required: true
       content:
@@ -20,14 +27,13 @@ payments:
               $ref: ../../components/examples/payment.yaml#/ProviderEvent
     responses:
       '200':
-        description: Successful response.
-        content:
-          application/json:
+        description: 2xx acknowledges durable acceptance, including previously processed callbacks.
+        headers:
+          X-Request-Id:
             schema:
-              $ref: ../../components/schemas/payment.yaml#/Acknowledgement
-            examples:
-              sample:
-                $ref: ../../components/examples/payment.yaml#/Acknowledgement
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':

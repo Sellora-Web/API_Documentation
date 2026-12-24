@@ -4,8 +4,7 @@ notifications:
     - Notifications
     operationId: listNotifications
     summary: List inbox notifications
-    description: Customer or seller. Scope to the authenticated recipient. Newest first, then notification
-      ID descending.
+    description: Customer or seller. Scope to the authenticated recipient. Newest first, then notification ID descending.
     parameters:
     - $ref: ../../components/parameters/pagination.yaml#/page
     - $ref: ../../components/parameters/pagination.yaml#/size
@@ -33,8 +32,7 @@ notifications_unread_count:
     - Notifications
     operationId: getUnreadCount
     summary: Count unread notifications
-    description: Customer or seller. Scope to the authenticated recipient. Count across all pages in the
-      recipient inbox.
+    description: Customer or seller. Scope to the authenticated recipient. Count across all pages in the recipient inbox.
     responses:
       '200':
         description: Successful response.
@@ -57,8 +55,7 @@ notifications_notificationId_read_state:
     - Notifications
     operationId: readNotification
     summary: Mark one notification as read
-    description: Customer or seller. Scope to the authenticated recipient. Repeated requests preserve
-      the read state.
+    description: Customer or seller. Scope to the authenticated recipient. Repeated requests preserve the read state.
     parameters:
     - in: path
       name: notificationId
@@ -103,9 +100,9 @@ notification_read_batches:
     - Notifications
     operationId: readBatch
     summary: Mark selected notifications as read
-    description: Customer or seller. Scope to the authenticated recipient. Accept 1 to 100 distinct IDs.
-      Invalid envelope returns 400. Process valid requests per item in input order. Foreign and missing
-      IDs both return not_found. A partial success returns 200.
+    description: Customer or seller. Scope to the authenticated recipient. Accept 1 to 100 distinct IDs. Invalid envelope
+      returns 400. Process valid requests per item in input order. Foreign and missing IDs both return not_found. A
+      partial success returns 200.
     requestBody:
       required: true
       content:
@@ -141,8 +138,8 @@ notifications_read_state:
     - Notifications
     operationId: readAll
     summary: Mark the entire inbox as read
-    description: Customer or seller. Scope to the authenticated recipient. Mark recipient notifications
-      present at the request snapshot. Report the number changed.
+    description: Customer or seller. Scope to the authenticated recipient. Mark recipient notifications present at the
+      request snapshot. Report the number changed.
     requestBody:
       required: true
       content:
@@ -178,8 +175,8 @@ notification_preferences:
     - Notifications
     operationId: getPreferences
     summary: Read notification preferences
-    description: Customer or seller. Scope to the authenticated recipient. The order-status email preference
-      applies to optional updates. Required transaction receipts remain enabled.
+    description: Authenticated recipient only. Preferences control optional delivery; always persist inbox entries and
+      deliver authentication verification/reset messages independently.
     responses:
       '200':
         description: Successful response.
@@ -201,8 +198,8 @@ notification_preferences:
     - Notifications
     operationId: putPreferences
     summary: Replace notification preferences
-    description: Customer or seller. Scope to the authenticated recipient. The order-status email preference
-      applies to optional updates. Required transaction receipts remain enabled.
+    description: Authenticated recipient only. Preferences control optional delivery; always persist inbox entries and
+      deliver authentication verification/reset messages independently.
     requestBody:
       required: true
       content:

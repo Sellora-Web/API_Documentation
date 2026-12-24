@@ -4,7 +4,8 @@ auth_register:
     - Auth
     operationId: registerUser
     summary: Register a new customer account
-    description: Public endpoint. Always creates a CUSTOMER account (staff/seller accounts are provisioned by Admin). Sends a verification email. Rejects duplicate emails with 409.
+    description: Register a customer with one primary role. Send verification email; verified email is required before
+      checkout.
     security: []
     requestBody:
       required: true
@@ -25,13 +26,16 @@ auth_register:
         $ref: ../../components/responses/errors.yaml#/E409
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
 auth_login:
   post:
     tags:
     - Auth
     operationId: loginUser
     summary: Authenticate with email and password
-    description: Public endpoint. Issues a short-lived Bearer access token and a revocable refresh token. Suspended users are rejected with 403.
+    description: Successful login replaces the single active session atomically. Previous access and refresh tokens
+      fail on subsequent protected requests. Suspended accounts receive 403.
     security: []
     requestBody:
       required: true
@@ -52,13 +56,16 @@ auth_login:
         $ref: ../../components/responses/errors.yaml#/E401
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
 auth_refresh:
   post:
     tags:
     - Auth
     operationId: refreshAccessToken
     summary: Rotate refresh token and issue a new access token
-    description: Public endpoint. Validates and rotates the supplied refresh token. Revoked, expired or reused tokens return 401.
+    description: Rotate the refresh token within the current active session. Only one concurrent rotation succeeds.
+      Stale or replaced tokens return 401.
     security: []
     requestBody:
       required: true
@@ -77,13 +84,16 @@ auth_refresh:
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
         $ref: ../../components/responses/errors.yaml#/E401
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
 auth_verify_email:
   post:
     tags:
     - Auth
     operationId: verifyEmail
     summary: Confirm email ownership with verification token
-    description: Public endpoint. Marks emailVerified as true for a valid, unused token. Expired or invalid tokens return 422.
+    description: Public endpoint. Marks emailVerified as true for a valid, unused token. Expired or invalid tokens return
+      422.
     security: []
     requestBody:
       required: true
@@ -102,6 +112,8 @@ auth_verify_email:
         $ref: ../../components/responses/errors.yaml#/E400
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
 auth_resend_verification:
   post:
     tags:
@@ -125,6 +137,8 @@ auth_resend_verification:
               $ref: ../../components/schemas/auth.yaml#/AcceptedMessage
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
 auth_forgot_password:
   post:
     tags:
@@ -148,13 +162,16 @@ auth_forgot_password:
               $ref: ../../components/schemas/auth.yaml#/AcceptedMessage
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
 auth_reset_password:
   post:
     tags:
     - Auth
     operationId: resetPassword
     summary: Reset password using a single-use token
-    description: Public endpoint. Updates the password hash, marks the token used and revokes all active refresh tokens for that user.
+    description: Public endpoint. Updates the password hash, marks the token used and revokes all active refresh tokens
+      for that user.
     security: []
     requestBody:
       required: true
@@ -173,3 +190,5 @@ auth_reset_password:
         $ref: ../../components/responses/errors.yaml#/E400
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429

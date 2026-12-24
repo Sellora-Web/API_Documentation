@@ -7,11 +7,10 @@ StoreStatus:
   - suspended
 DeliveryMode:
   type: string
-  description: Fulfillment mode. MVP runs SELF_DELIVERY; THIRD_PARTY reserves future 3PL integration.
+  description: Seller delivery only.
   example: SELF_DELIVERY
   enum:
   - SELF_DELIVERY
-  - THIRD_PARTY
 OpeningHourSlot:
   type: object
   additionalProperties: false
@@ -25,7 +24,7 @@ OpeningHourSlot:
     openTime:
       type: string
       pattern: ^([01]\d|2[0-3]):[0-5]\d$
-      example: '07:00'
+      example: 07:00
     closeTime:
       type: string
       pattern: ^([01]\d|2[0-3]):[0-5]\d$
@@ -37,6 +36,15 @@ OpeningHourSlot:
   required:
   - dayOfWeek
   - closed
+  allOf:
+  - if:
+      properties:
+        closed:
+          const: false
+    then:
+      required:
+      - openTime
+      - closeTime
 ReplaceOpeningHoursRequest:
   type: object
   additionalProperties: false
@@ -129,16 +137,6 @@ Store:
       minimum: 0.5
       maximum: 50
       example: 5.0
-    baseDeliveryFeeMinor:
-      type: integer
-      minimum: 0
-      example: 15000
-      description: Integer minor units in currency. For VND, 15000 = 15,000 VND.
-    perKmFeeMinor:
-      type: integer
-      minimum: 0
-      example: 5000
-      description: Fee per additional kilometer in minor units.
     minOrderAmountMinor:
       type: integer
       minimum: 0
@@ -175,6 +173,11 @@ Store:
       type: string
       format: date-time
       example: '2026-04-15T08:30:00Z'
+    enabledPaymentMethods:
+      type: array
+      items:
+        $ref: ./payment.yaml#/PaymentMethod
+      description: Public list of currently valid enabled methods. Empty means no new orders.
   required:
   - storeId
   - name
@@ -183,8 +186,6 @@ Store:
   - latitude
   - longitude
   - maxDeliveryRadiusKm
-  - baseDeliveryFeeMinor
-  - perKmFeeMinor
   - minOrderAmountMinor
   - currency
   - deliveryMode
@@ -243,14 +244,6 @@ CreateStoreRequest:
       minimum: 0.5
       maximum: 50
       example: 5.0
-    baseDeliveryFeeMinor:
-      type: integer
-      minimum: 0
-      example: 15000
-    perKmFeeMinor:
-      type: integer
-      minimum: 0
-      example: 5000
     minOrderAmountMinor:
       type: integer
       minimum: 0
@@ -274,8 +267,6 @@ CreateStoreRequest:
   - latitude
   - longitude
   - maxDeliveryRadiusKm
-  - baseDeliveryFeeMinor
-  - perKmFeeMinor
   - minOrderAmountMinor
 UpdateStoreRequest:
   type: object
@@ -321,12 +312,6 @@ UpdateStoreRequest:
       format: double
       minimum: 0.5
       maximum: 50
-    baseDeliveryFeeMinor:
-      type: integer
-      minimum: 0
-    perKmFeeMinor:
-      type: integer
-      minimum: 0
     minOrderAmountMinor:
       type: integer
       minimum: 0
@@ -354,6 +339,203 @@ StorePage:
       type: array
       items:
         $ref: ./store.yaml#/Store
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+AdminCreateStoreRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      type: string
+      minLength: 2
+      maxLength: 120
+      example: Bun Bo Co Ba
+    description:
+      type: string
+      maxLength: 2000
+    publicPolicy:
+      type: string
+      maxLength: 2000
+    logoUrl:
+      type: string
+      format: uri
+    bannerUrl:
+      type: string
+      format: uri
+    phone:
+      type: string
+      minLength: 6
+      maxLength: 20
+      example: '0909888777'
+    addressLine:
+      type: string
+      minLength: 3
+      maxLength: 300
+      example: 45 Le Loi, Ben Nghe, District 1, HCMC
+    latitude:
+      type: number
+      format: double
+      minimum: -90
+      maximum: 90
+      example: 10.7745
+    longitude:
+      type: number
+      format: double
+      minimum: -180
+      maximum: 180
+      example: 106.7012
+    maxDeliveryRadiusKm:
+      type: number
+      format: double
+      minimum: 0.5
+      maximum: 50
+      example: 5.0
+    minOrderAmountMinor:
+      type: integer
+      minimum: 0
+      example: 30000
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      default: VND
+      example: VND
+    deliveryMode:
+      $ref: ./store.yaml#/DeliveryMode
+      default: SELF_DELIVERY
+    timezone:
+      type: string
+      default: Asia/Ho_Chi_Minh
+      example: Asia/Ho_Chi_Minh
+    ownerId:
+      type: string
+      minLength: 1
+  required:
+  - name
+  - phone
+  - addressLine
+  - latitude
+  - longitude
+  - maxDeliveryRadiusKm
+  - minOrderAmountMinor
+  - ownerId
+PublicStore:
+  type: object
+  additionalProperties: false
+  properties:
+    storeId:
+      type: string
+      example: str-101
+    name:
+      type: string
+      example: Bun Bo Co Ba
+    slug:
+      type: string
+      example: bun-bo-co-ba
+    description:
+      type: string
+      example: Authentic Hue beef noodle soup.
+    publicPolicy:
+      type: string
+      example: Orders can be cancelled before preparation begins.
+    logoUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/stores/str-101/logo.webp
+    bannerUrl:
+      type: string
+      format: uri
+      example: https://cdn.example.com/stores/str-101/banner.webp
+    phone:
+      type: string
+      example: '0909888777'
+    addressLine:
+      type: string
+      example: 45 Le Loi, Ben Nghe, District 1, HCMC
+    latitude:
+      type: number
+      format: double
+      example: 10.7745
+    longitude:
+      type: number
+      format: double
+      example: 106.7012
+    distanceKm:
+      type: number
+      format: double
+      description: Computed Haversine distance when lat/lng query parameters are supplied.
+      example: 1.42
+    maxDeliveryRadiusKm:
+      type: number
+      format: double
+      minimum: 0.5
+      maximum: 50
+      example: 5.0
+    minOrderAmountMinor:
+      type: integer
+      minimum: 0
+      example: 30000
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+      example: VND
+    deliveryMode:
+      $ref: ./store.yaml#/DeliveryMode
+    timezone:
+      type: string
+      example: Asia/Ho_Chi_Minh
+    temporarilyClosed:
+      type: boolean
+      example: false
+    isOpenNow:
+      type: boolean
+      example: true
+    openingHours:
+      type: array
+      items:
+        $ref: ./store.yaml#/OpeningHourSlot
+    status:
+      $ref: ./store.yaml#/StoreStatus
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:00:00Z'
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-15T08:30:00Z'
+    enabledPaymentMethods:
+      type: array
+      items:
+        $ref: ./payment.yaml#/PaymentMethod
+      description: Public list of currently valid enabled methods. Empty means no new orders.
+  required:
+  - storeId
+  - name
+  - slug
+  - addressLine
+  - latitude
+  - longitude
+  - maxDeliveryRadiusKm
+  - minOrderAmountMinor
+  - currency
+  - deliveryMode
+  - timezone
+  - temporarilyClosed
+  - isOpenNow
+  - status
+  - createdAt
+  - updatedAt
+PublicStorePage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./store.yaml#/PublicStore
     pagination:
       $ref: ./common.yaml#/Page
   required:

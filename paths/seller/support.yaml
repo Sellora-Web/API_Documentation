@@ -1,0 +1,287 @@
+documents:
+  get:
+    tags:
+    - Stores
+    operationId: listKnowledgeDocuments
+    summary: List knowledge documents
+    description: Owner only. Documents are isolated to the store. Accept configured formats and size; content is untrusted.
+      Return document processing state.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    responses:
+      '200':
+        description: List knowledge documents
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: ../../components/schemas/chatbot.yaml#/KnowledgeDocument
+                pagination:
+                  $ref: ../../components/schemas/common.yaml#/Page
+              required:
+              - items
+              - pagination
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  post:
+    tags:
+    - Chatbot
+    operationId: uploadKnowledgeDocument
+    summary: Upload store knowledge document
+    description: Owner only. Documents are isolated to the store. Accept configured formats and size; content is untrusted.
+      Return document processing state.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    responses:
+      '202':
+        description: Upload store knowledge document
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/KnowledgeDocument
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              file:
+                type: string
+                format: binary
+            required:
+            - file
+support:
+  get:
+    tags:
+    - Stores
+    operationId: listStoreEscalations
+    summary: List store escalations
+    description: Store owner only; require consented escalation on this store session. Claim before replying. Pause
+      AI while queued or assigned. Reject conflicting or closed transitions.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    responses:
+      '200':
+        description: List store escalations
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: ../../components/schemas/chatbot.yaml#/Escalation
+                pagination:
+                  $ref: ../../components/schemas/common.yaml#/Page
+              required:
+              - items
+              - pagination
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+support_sessionId_messages:
+  get:
+    tags:
+    - Stores
+    operationId: listStoreSupportMessages
+    summary: List store support messages
+    description: Store owner only; require consented escalation on this store session. Claim before replying. Pause
+      AI while queued or assigned. Reject conflicting or closed transitions.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    responses:
+      '200':
+        description: List store support messages
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/MessagePage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  post:
+    tags:
+    - Chatbot
+    operationId: sendSellerSupportReply
+    summary: Send seller support reply
+    description: Store owner only; require consented escalation on this store session. Claim before replying. Pause
+      AI while queued or assigned. Reject conflicting or closed transitions.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/chatbot.yaml#/NewMessage
+    responses:
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
+      '200':
+        description: Updated resource; replay the original successful response for the same key.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Message
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+support_sessionId_status:
+  put:
+    tags:
+    - Stores
+    operationId: setEscalationStatus
+    summary: Set escalation status
+    description: Store owner only; require consented escalation on this store session. Claim before replying. Pause
+      AI while queued or assigned. Reject conflicting or closed transitions.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              status:
+                type: string
+                enum:
+                - assigned
+                - resolved
+            required:
+            - status
+    responses:
+      '200':
+        description: Set escalation status
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/chatbot.yaml#/Escalation
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

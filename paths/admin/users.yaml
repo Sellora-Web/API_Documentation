@@ -3,8 +3,8 @@ users:
     tags:
     - Admin
     operationId: adminCreateUser
-    summary: Provision a staff, seller or admin account
-    description: Admin only. Creates an internal account (e.g. SELLER manager or ADMIN) directly without public self-registration. Rejects duplicate emails with 409.
+    summary: Admin provisions an account with one primary role
+    description: Admin provisions an account with one primary role.
     requestBody:
       required: true
       content:

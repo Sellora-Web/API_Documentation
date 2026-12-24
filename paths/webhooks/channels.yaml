@@ -4,8 +4,8 @@ messenger:
     - Messaging channels
     operationId: verifyMessengerSubscription
     summary: Verify the Messenger subscription
-    description: Meta subscription verification. Match the configured verification token and subscribe mode,
-      then echo the original challenge as plain text.
+    description: Future enhancement outside MVP. Meta subscription verification. Match the configured verification token
+      and subscribe mode, then echo the original challenge as plain text.
     security:
     - MessengerVerifyToken: []
     parameters:
@@ -37,15 +37,16 @@ messenger:
         $ref: ../../components/responses/errors.yaml#/E400
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
+    x-release-stage: deferred
   post:
     tags:
     - Messaging channels
     operationId: receiveMessengerMessages
     summary: Receive Messenger text messages
-    description: Provider only. Subscribe to inbound user text. Verify the signature and receiving account
-      before routing. Deduplicate per account and provider message ID, including individual messages in retried
-      batches. Ignore authenticated echoes and unrelated event types. Return 200 after durable acceptance or
-      for verified duplicates.
+    description: Future enhancement outside MVP. Provider only. Subscribe to inbound user text. Verify the signature
+      and receiving account before routing. Deduplicate per account and provider message ID, including individual messages
+      in retried batches. Ignore authenticated echoes and unrelated event types. Return 200 after durable acceptance
+      or for verified duplicates.
     security:
     - MessengerSignature: []
     requestBody:
@@ -84,16 +85,17 @@ messenger:
         $ref: ../../components/responses/errors.yaml#/E403
       '503':
         $ref: ../../components/responses/errors.yaml#/E503
+    x-release-stage: deferred
 zalo:
   post:
     tags:
     - Messaging channels
     operationId: receiveZaloMessages
     summary: Receive Zalo text messages
-    description: Provider only. Subscribe to inbound user text. Verify the signature and receiving account
-      before routing. Deduplicate per account and provider message ID, including individual messages in retried
-      batches. Ignore authenticated echoes and unrelated event types. Return 200 after durable acceptance or
-      for verified duplicates.
+    description: Future enhancement outside MVP. Provider only. Subscribe to inbound user text. Verify the signature
+      and receiving account before routing. Deduplicate per account and provider message ID, including individual messages
+      in retried batches. Ignore authenticated echoes and unrelated event types. Return 200 after durable acceptance
+      or for verified duplicates.
     security:
     - ZaloSignature: []
     requestBody:
@@ -131,3 +133,4 @@ zalo:
         $ref: ../../components/responses/errors.yaml#/E403
       '503':
         $ref: ../../components/responses/errors.yaml#/E503
+    x-release-stage: deferred
