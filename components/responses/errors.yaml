@@ -59,7 +59,13 @@ E422:
         - field: paymentMethod
           message: QR replacement is not supported for COD payments.
 E503:
-  description: Dependency temporarily unavailable.
+  description: Dependency temporarily unavailable. Back off and replay the same idempotency key when applicable.
+  headers:
+    Retry-After:
+      description: Delay in seconds when a retry interval is known.
+      schema:
+        type: integer
+        minimum: 0
   content:
     application/json:
       schema:
@@ -67,3 +73,18 @@ E503:
       example:
         code: error_503
         message: Dependency temporarily unavailable.
+E429:
+  description: Rate limit exceeded. Retry after the supplied delay.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: rate_limit_exceeded
+        message: Vui lòng thử lại sau.
+  headers:
+    Retry-After:
+      schema:
+        type: integer
+        minimum: 0
+      description: Delay in seconds.

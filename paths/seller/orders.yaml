@@ -3,8 +3,8 @@ orders:
     tags:
     - Orders
     operationId: listSellerStoreOrders
-    summary: List orders for an assigned store branch
-    description: Seller only. Scoped strictly to stores where the authenticated user has an active store_members assignment. Returns 404 for unassigned stores.
+    summary: Page orders within the owned store, including existing orders during suspension
+    description: Page orders within the owned store, including existing orders during suspension.
     parameters:
     - in: path
       name: storeId
@@ -40,14 +40,13 @@ orders:
         $ref: ../../components/responses/errors.yaml#/E403
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
-
 orders_orderId:
   get:
     tags:
     - Orders
     operationId: getSellerStoreOrder
-    summary: Read order details for an assigned store branch
-    description: Seller only. Returns full order details, modifiers, customer delivery snapshot and status history. Returns 404 if the store is unassigned or the order does not belong to the store.
+    summary: Return snapshot and history only for an order in this owned store
+    description: Return snapshot and history only for an order in this owned store.
     parameters:
     - in: path
       name: storeId
@@ -74,14 +73,16 @@ orders_orderId:
         $ref: ../../components/responses/errors.yaml#/E403
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
-
 orders_orderId_status:
   patch:
     tags:
     - Orders
     operationId: updateSellerOrderStatus
     summary: Advance or cancel an order status (Seller)
-    description: Seller only. Enforces valid order state machine transitions (pending -> confirmed -> preparing -> delivering -> completed, or cancellation before delivering). Commits stock on COD confirmation and releases reserved stock on cancellation.
+    description: Store owner only, including existing orders of suspended stores. Enforce expectedRevision and the transition
+      table in docs/lifecycle.md. Paid QR still requires seller confirmation. COD confirmation commits stock. Reject
+      eligible pending unpaid orders with reason. Delivery failure requires a reason; delivery and cash collection are
+      separate facts.
     parameters:
     - in: path
       name: storeId
@@ -95,6 +96,7 @@ orders_orderId_status:
       schema:
         type: string
         example: ord-204
+    - $ref: ../../components/headers/idempotency.yaml#/key
     requestBody:
       required: true
       content:
@@ -108,6 +110,12 @@ orders_orderId_status:
           application/json:
             schema:
               $ref: ../../components/schemas/order.yaml#/Order
+        headers:
+          X-Request-Id:
+            schema:
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
@@ -118,3 +126,143 @@ orders_orderId_status:
         $ref: ../../components/responses/errors.yaml#/E404
       '409':
         $ref: ../../components/responses/errors.yaml#/E409
+recordCodCollection:
+  post:
+    tags:
+    - Stores
+    operationId: recordCodCollection
+    summary: Record successful COD cash collection
+    description: Owner only. Apply the eligibility, single-effect replay and stock/payment rules in docs/lifecycle.md.
+      Return updated order.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              expectedRevision:
+                type: integer
+                minimum: 0
+            required:
+            - expectedRevision
+    responses:
+      '200':
+        description: Updated resource; replay the original successful response for the same key.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/order.yaml#/Order
+        headers:
+          X-Request-Id:
+            schema:
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+confirmReturnedInventory:
+  post:
+    tags:
+    - Stores
+    operationId: confirmReturnedInventory
+    summary: Confirm sellable returned quantities
+    description: Owner only. Apply the eligibility, single-effect replay and stock/payment rules in docs/lifecycle.md.
+      Derive the variant from each owned order item. Reject duplicate or foreign lines with 422 and excess cumulative quantity with 409. Restore all lines atomically.
+    parameters:
+    - name: storeId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              expectedRevision:
+                type: integer
+                minimum: 0
+              lines:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    orderItemId:
+                      type: string
+                      minLength: 1
+                    quantity:
+                      type: integer
+                      minimum: 1
+                  required:
+                  - orderItemId
+                  - quantity
+                minItems: 1
+            required:
+            - expectedRevision
+            - lines
+          example:
+            expectedRevision: 3
+            lines: [{orderItemId: oit-101, quantity: 1}]
+    responses:
+      '200':
+        description: Updated resource; replay the original successful response for the same key.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/order.yaml#/Order
+        headers:
+          X-Request-Id:
+            schema:
+              type: string
+              minLength: 1
+            description: Opaque correlation identifier.
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

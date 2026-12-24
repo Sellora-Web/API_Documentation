@@ -13,9 +13,16 @@ fields:
       - amountMinor
       - currency
       - recordedAt
+      - attemptId
+      - providerReference
+      - providerPaidAt
+      - receivedAt
+      - processedAt
+      - disposition
+      - reason
     uniqueItems: true
     minItems: 1
-  description: Comma-separated transaction fields. Defaults to all listed fields. Unknown or repeated
-    names return 400. Pagination is always included.
+  description: Comma-separated transaction fields. Defaults to all listed fields. Unknown or repeated names return 400.
+    Pagination is always included.
   style: form
   explode: false

@@ -4,7 +4,8 @@ dashboard:
     - Reports
     operationId: getSellerDashboard
     summary: Read seller store dashboard metrics
-    description: Seller only. Scoped to an owned store. Aggregates revenue, order counts, low-stock count and top-selling products within the date range.
+    description: Seller only. Scoped to an owned store. Aggregates revenue, order counts, low-stock count and top-selling
+      products within the date range.
     parameters:
     - in: path
       name: storeId
@@ -64,6 +65,7 @@ export:
         - orders
         - revenue
         - inventory
+        - payments
         example: orders
     - in: query
       name: from
@@ -87,6 +89,12 @@ export:
             schema:
               type: string
               format: binary
+        headers:
+          Content-Disposition:
+            description: attachment; filename="sellora-{type}-{fromDate}-{toDate}.xlsx"
+            schema:
+              type: string
+              minLength: 1
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
@@ -95,3 +103,5 @@ export:
         $ref: ../../components/responses/errors.yaml#/E403
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429

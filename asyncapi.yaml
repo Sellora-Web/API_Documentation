@@ -1,0 +1,667 @@
+asyncapi: 3.0.0
+info:
+  title: Sellora realtime notifications
+  version: 1.0.0
+servers:
+  local:
+    host: localhost:8080
+    pathname: /api/v1/shared/events
+    protocol: stomp
+    protocolVersion: '1.2'
+    description: STOMP over WebSocket; WSS in deployment. Bearer in CONNECT.
+    security:
+    - $ref: '#/components/securitySchemes/session'
+channels:
+  payments:
+    address: /user/queue/payments
+    messages:
+      payment_confirmed:
+        $ref: '#/components/messages/payment_confirmed'
+      payment_attempt_expired:
+        $ref: '#/components/messages/payment_attempt_expired'
+      payment_failed:
+        $ref: '#/components/messages/payment_failed'
+  orders:
+    address: /user/queue/orders
+    messages:
+      order_created:
+        $ref: '#/components/messages/order_created'
+      order_status_updated:
+        $ref: '#/components/messages/order_status_updated'
+      order_cancelled:
+        $ref: '#/components/messages/order_cancelled'
+      order_delivered:
+        $ref: '#/components/messages/order_delivered'
+      order_completed:
+        $ref: '#/components/messages/order_completed'
+  notifications:
+    address: /user/queue/notifications
+    messages:
+      notification_created:
+        $ref: '#/components/messages/notification_created'
+  chat:
+    address: /user/queue/chat
+    messages:
+      chat_ai_responded:
+        $ref: '#/components/messages/chat_ai_responded'
+      chat_human_replied:
+        $ref: '#/components/messages/chat_human_replied'
+      chat_escalation_updated:
+        $ref: '#/components/messages/chat_escalation_updated'
+  storeOrders:
+    address: /topic/stores/{storeId}/orders
+    messages:
+      order_created:
+        $ref: '#/components/messages/order_created'
+      order_status_updated:
+        $ref: '#/components/messages/order_status_updated'
+      order_cancelled:
+        $ref: '#/components/messages/order_cancelled'
+      order_delivered:
+        $ref: '#/components/messages/order_delivered'
+      order_completed:
+        $ref: '#/components/messages/order_completed'
+    parameters:
+      storeId:
+        description: Store owned by the subscribing seller.
+operations:
+  publishPayments:
+    action: send
+    channel:
+      $ref: '#/channels/payments'
+  publishOrders:
+    action: send
+    channel:
+      $ref: '#/channels/orders'
+  publishNotifications:
+    action: send
+    channel:
+      $ref: '#/channels/notifications'
+  publishChat:
+    action: send
+    channel:
+      $ref: '#/channels/chat'
+  publishStoreorders:
+    action: send
+    channel:
+      $ref: '#/channels/storeOrders'
+components:
+  messages:
+    payment_confirmed:
+      name: payment_confirmed
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - payment.confirmed
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          paymentId:
+            type: string
+            minLength: 1
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - paymentId
+    payment_attempt_expired:
+      name: payment_attempt_expired
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - payment.attempt.expired
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          paymentId:
+            type: string
+            minLength: 1
+          attemptId:
+            type: string
+            minLength: 1
+          paymentExpiresAt:
+            type: string
+            format: date-time
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - paymentId
+        - attemptId
+        - paymentExpiresAt
+    payment_failed:
+      name: payment_failed
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - payment.failed
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          paymentId:
+            type: string
+            minLength: 1
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - paymentId
+    order_created:
+      name: order_created
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - order.created
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          storeId:
+            type: string
+            minLength: 1
+          orderStatus:
+            type: string
+            description: Independent fulfillment state. Both methods begin pending. See docs/lifecycle.md.
+            example: pending
+            enum: [pending]
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - storeId
+        - orderStatus
+    order_status_updated:
+      name: order_status_updated
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - order.status.updated
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          storeId:
+            type: string
+            minLength: 1
+          orderStatus:
+            type: string
+            description: Independent fulfillment state. Both methods begin pending. See docs/lifecycle.md.
+            example: confirmed
+            enum:
+            - pending
+            - confirmed
+            - preparing
+            - delivering
+            - delivered
+            - completed
+            - cancelled
+            - delivery_failed
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - storeId
+        - orderStatus
+    order_cancelled:
+      name: order_cancelled
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - order.cancelled
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          storeId:
+            type: string
+            minLength: 1
+          orderStatus:
+            type: string
+            description: Independent fulfillment state. Both methods begin pending. See docs/lifecycle.md.
+            example: cancelled
+            enum: [cancelled]
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - storeId
+        - orderStatus
+    order_delivered:
+      name: order_delivered
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - order.delivered
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          storeId:
+            type: string
+            minLength: 1
+          orderStatus:
+            type: string
+            description: Independent fulfillment state. Both methods begin pending. See docs/lifecycle.md.
+            example: delivered
+            enum: [delivered]
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - storeId
+        - orderStatus
+    order_completed:
+      name: order_completed
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - order.completed
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          orderId:
+            type: string
+            minLength: 1
+          storeId:
+            type: string
+            minLength: 1
+          orderStatus:
+            type: string
+            description: Independent fulfillment state. Both methods begin pending. See docs/lifecycle.md.
+            example: completed
+            enum: [completed]
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - orderId
+        - storeId
+        - orderStatus
+    notification_created:
+      name: notification_created
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - notification.created
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+    chat_ai_responded:
+      name: chat_ai_responded
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - chat.ai.responded
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          sessionId:
+            type: string
+            minLength: 1
+          messageId:
+            type: string
+            minLength: 1
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - sessionId
+        - messageId
+    chat_human_replied:
+      name: chat_human_replied
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - chat.human.replied
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          sessionId:
+            type: string
+            minLength: 1
+          messageId:
+            type: string
+            minLength: 1
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - sessionId
+        - messageId
+    chat_escalation_updated:
+      name: chat_escalation_updated
+      payload:
+        type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - chat.escalation.updated
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          resourceId:
+            type: string
+            minLength: 1
+          revision:
+            type: integer
+            minimum: 0
+          correlationId:
+            type: string
+            minLength: 1
+          sessionId:
+            type: string
+            minLength: 1
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - resourceId
+        - revision
+        - correlationId
+        - sessionId
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer

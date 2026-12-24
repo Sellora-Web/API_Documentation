@@ -1,12 +1,6 @@
 Bearer:
   type: http
   scheme: bearer
-ProviderSignature:
-  type: apiKey
-  in: header
-  name: X-Provider-Signature
-  description: Proposed placeholder. Provider selection determines the signature header and verification
-    protocol.
 MessengerVerifyToken:
   type: apiKey
   in: query

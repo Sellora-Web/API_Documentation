@@ -4,7 +4,8 @@ homepage:
     - Storefront
     operationId: getHomepage
     summary: Get aggregated homepage data
-    description: Public endpoint. Returns featured active stores and best-selling available products. When lat and lng are provided, featured stores are prioritized by Haversine distance within radiusKm.
+    description: Public endpoint. Returns featured active stores and best-selling available products. When lat and lng
+      are provided, featured stores are prioritized by Haversine distance within radiusKm.
     security: []
     parameters:
     - in: query
@@ -50,14 +51,14 @@ homepage:
               $ref: ../../components/schemas/storefront.yaml#/HomepageResponse
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
-
 products:
   get:
     tags:
     - Storefront
     operationId: searchPublicProducts
     summary: Search, filter and sort public products across stores
-    description: Public endpoint. Excludes hidden, archived products and suspended stores. Supports keyword search, price range in minor units, stock availability filter and sorting.
+    description: Public endpoint. Excludes hidden, archived products and suspended stores. Supports keyword search,
+      price range in minor units, stock availability filter and sorting.
     security: []
     parameters:
     - $ref: ../../components/parameters/pagination.yaml#/page
@@ -125,14 +126,14 @@ products:
               $ref: ../../components/schemas/storefront.yaml#/StorefrontProductPage
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
-
 products_productId:
   get:
     tags:
     - Storefront
     operationId: getPublicProductById
     summary: Read public product details by productId
-    description: Public endpoint. Returns full product details including modifier groups and availableStock. Returns 404 if the product is hidden, archived, or belongs to a suspended store.
+    description: Published products in active stores. Include out-of-stock variants with exact availableQuantity; hide
+      archived or hidden products and archived variants.
     security: []
     parameters:
     - in: path
@@ -147,17 +148,17 @@ products_productId:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/catalog.yaml#/Product
+              $ref: ../../components/schemas/catalog.yaml#/PublicProduct
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
-
 stores_storeId_products_productId_recommendations:
   get:
     tags:
     - Storefront
     operationId: listProductRecommendations
     summary: List cross-selling product recommendations within the same store
-    description: Public endpoint. Suggests complementary available items strictly from the same active store to support single-store cart building.
+    description: Public endpoint. Suggests complementary available items strictly from the same active store to support
+      single-store cart building.
     security: []
     parameters:
     - in: path

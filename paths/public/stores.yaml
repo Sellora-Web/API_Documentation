@@ -4,7 +4,8 @@ stores:
     - Stores
     operationId: listPublicStores
     summary: List active stores (optionally filtered by delivery radius)
-    description: Public endpoint. Only returns active stores. When lat and lng are supplied, computes Haversine distanceKm and filters stores within radiusKm (bounded by each store's maxDeliveryRadiusKm).
+    description: Public endpoint. Only returns active stores. When lat and lng are supplied, computes Haversine distanceKm
+      and filters stores within radiusKm (bounded by each store's maxDeliveryRadiusKm).
     security: []
     parameters:
     - $ref: ../../components/parameters/pagination.yaml#/page
@@ -50,7 +51,7 @@ stores:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/store.yaml#/StorePage
+              $ref: ../../components/schemas/store.yaml#/PublicStorePage
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
 stores_storeId:
@@ -74,7 +75,7 @@ stores_storeId:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/store.yaml#/Store
+              $ref: ../../components/schemas/store.yaml#/PublicStore
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
 stores_storeId_categories:
@@ -107,7 +108,8 @@ stores_storeId_products:
     - Catalog
     operationId: listPublicStoreProducts
     summary: List visible products for a store
-    description: Public endpoint. Excludes hidden and archived products. Includes modifier groups and current availableStock. Grounding source for storefront and AI chatbot.
+    description: Published products in active stores. Include out-of-stock variants with exact availableQuantity; hide
+      archived or hidden products and archived variants.
     security: []
     parameters:
     - in: path
@@ -140,7 +142,7 @@ stores_storeId_products:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/catalog.yaml#/ProductPage
+              $ref: ../../components/schemas/catalog.yaml#/PublicProductPage
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '404':
@@ -151,7 +153,8 @@ stores_storeId_products_productId:
     - Catalog
     operationId: getPublicProduct
     summary: Read public product details and modifiers
-    description: Public endpoint. Returns full modifier groups (Size, Topping, Sugar/Ice levels) and allowNote flag. Returns 404 if hidden, archived or not in the store.
+    description: Published products in active stores. Include out-of-stock variants with exact availableQuantity; hide
+      archived or hidden products and archived variants.
     security: []
     parameters:
     - in: path
@@ -172,6 +175,6 @@ stores_storeId_products_productId:
         content:
           application/json:
             schema:
-              $ref: ../../components/schemas/catalog.yaml#/Product
+              $ref: ../../components/schemas/catalog.yaml#/PublicProduct
       '404':
         $ref: ../../components/responses/errors.yaml#/E404

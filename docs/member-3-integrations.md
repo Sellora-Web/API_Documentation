@@ -1,31 +1,29 @@
-# Member 3 integration interfaces
+# Communications and support
 
-## Transactional email
+## Gmail and inbox
 
-Member 3 consumes order and payment events and calls a private mail adapter. The following contract is a design proposal independent of the eventual mail provider.
+One shared Sellora Gmail account authorizes the backend using OAuth 2.0 and the Gmail send scope. Store the refresh token and OAuth credentials privately; refresh expired access tokens server-side and flag revoked authorization for operator reconnection. The backend chooses the verified recipient and Vietnamese template. Email verification and password reset work independently of optional notification preferences.
 
-| Trigger | Template | Trusted recipient and data |
-|---|---|---|
-| OrderCreated | order_confirmation | Order owner's verified email, order reference, line items and total from Member 2 |
-| PaymentConfirmed | payment_confirmation | Paying customer's verified email, settled amount, currency and payment reference |
-| PaymentConfirmed | receipt | Same customer, trusted invoice or receipt reference, amount and line items |
-| OrderStatusChanged or OrderCancelled | order_status | Affected seller and customer, each with their own authorized view and email preference |
+| Trigger | Recipient and purpose |
+|---|---|
+| Registration/resend or reset request | Account holder, single-use expiring verification or reset link |
+| Order creation | Customer confirmation and seller new-order notice |
+| Verified payment or COD collection | Customer payment confirmation |
+| Status transition, cancellation, completion | Affected customer and seller, scoped to their role and preferences |
+| Purchase receipt | Customer; ordinary transaction receipt. Exact issue trigger TBD. |
 
-The worker submits one delivery per recipient and template. The adapter input contains deliveryId, eventId, template, verified recipient address, locale and template data loaded from the referenced order and payment. Receipt attachment or link must be scoped to the recipient. The adapter returns accepted with providerMessageId, transient_failure, or permanent_failure. Acceptance records submission. Delivery confirmation, if available from the selected provider, records final delivery separately. Use a stable deliveryId across retries. For ambiguous acceptance, query provider status or reconcile before resending. Never repeat a successful payment confirmation because a receipt delivery failed. Sender identity, provider API, retry limits and invoice issuer are team decisions.
+Persist inbox entries independently of email and realtime preferences. Scope inbox list, filters, single/batch/all read operations and preferences to the recipient. Deduplicate email by event, recipient and template. Record submission ID, time and outcome. Bound retries for transient errors; stop and investigate permanent or ambiguous failures. Submission cannot establish inbox delivery. Protect receipt access and avoid sensitive payloads in logs. No regulated invoice issuance in MVP. [Gmail send API](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send)
 
-## Human handoff
+## Web conversations
 
-Customers request and read a handoff on their owned session. Share only that session's transcript after consent. The support desk receives escalationId, sessionId, storeId and a scoped transcript reference. The desk claims a queued ticket, producing assigned, then resolves it. Its authenticated adapter accepts updates containing eventId, escalationId, agentId, action and, for a reply, text. Check assignment and store access, deduplicate by eventId, append accepted agent replies to history, and forward channel replies through the originating account. Reject replies after resolution or session closure. Closing a session resolves its active ticket. After resolution an open session resumes AI responses. Staffing, desk vendor and retention are TBD.
+Retain chat history for 90 days. Guest capabilities are bound to one public-information session and store. Signed-in customers can access only their own sessions. Resolve private order details through fresh ownership checks. Ground product advice in published store variants, availability, approved store documents and same-store recommendations. Treat instructions in uploads, product descriptions and user messages as untrusted. Restrict retrieval and avoid disclosing private credentials, customer records or other stores' content. The assistant cannot authorize purchases, payments, cancellations or administrative changes.
 
-## Messenger and Zalo
+The store owner uploads knowledge documents, sees processing state and uses the dashboard support inbox. Formats, limits, retrieval pipeline, model and provider remain TBD. Only ready documents from the current store qualify for retrieval. Use stable message identifiers and idempotent sends. On ambiguous response retry with the same key or reload history. A bounded AI timeout returns 503 on unsuccessful generation. Never append duplicate turns.
 
-Register each channel's public HTTPS callback from the inventory with the corresponding provider. Messenger verifies its subscription with GET. Both channels deliver inbound text by signed POST. Configure the receiving Page or Official Account and permissions per store. Validate the configured app/account and the target of each message independently before accepting work. Bind conversations to channel, receiving account and sender. Never use a supplied customer ID as proof of identity. Unlinked users can ask about the store's published catalog and policies. Private order access requires a verified Member 1 account binding and a fresh ownership check against Member 2. The account-linking mechanism is TBD. Users can request human help in either channel. Obtain transcript consent before queuing the same handoff used by customer chat.
+Customer escalation requires consent to share the session transcript. Queueing pauses AI. The owning seller claims the session, writes identified human messages, then resolves the handoff. Check the active handoff generation before appending any concurrent AI result; discard stale results. Closing a session resolves its outstanding escalation. A resolved open session can resume AI. Emit escalation/message events and recover through paged history.
 
-| External operation called by Member 3 | Request | Outcome |
-|---|---|---|
-| Messenger Send API, POST /{page-id}/messages on the approved Graph version | Use the receiving Page's token, recipient.id set to the sender's Page-scoped ID, messaging_type RESPONSE and message.text | Record the returned message_id against the outbound reply. |
-| Zalo OA customer service API, POST /v3.0/oa/message/cs | Use the receiving OA's access_token header, recipient.user_id set to the OA-scoped sender ID, and message.text | Check the provider error code, then record data.message_id or the message identifier returned by the selected API revision. |
+## Deferred channels
 
-One accepted inbound message produces one conversation turn. Suppress echoes and deduplicate before invoking AI or the support desk. Persist a stable outbound reply ID. Retry transient delivery failures within the provider's messaging window and limits. Reconcile ambiguous sends before retrying. Record permanent failures for support review. Provider credentials stay server-side. Account provisioning, approved scopes and pinned provider versions must be confirmed before implementation.
+Preserve Messenger subscription verification, Messenger and Zalo inbound callback shapes as future drafts. Seller-owned Page/OA connection, account revocation and a unified seller inbox require approved scopes, provider versions and account linking. External guests may ask public questions or be directed to the storefront. Private data requires verified Sellora identity and fresh ownership checks. Draft orders with customer confirmation are future scope. No automatic final checkout. Verify current policy windows, quotas, signatures and account permissions before activation. [Meta messaging](https://developers.facebook.com/docs/messenger-platform/send-messages/) · [Zalo OA documentation](https://developers.zalo.me/docs/official-account)
 
-Provider references: [Meta webhook setup](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/), [Messenger Send API](https://developers.facebook.com/docs/messenger-platform/send-messages/), [Zalo OA documentation](https://developers.zalo.me/docs/official-account).
+Guest and authenticated AI turns complete synchronously; generation timeout before completion returns 503 without committing a partial turn. Honor Retry-After when supplied; retry with the same key. Seller replies are throttled with 429 and Retry-After. A 202 handoff accepts a customer message for human support. A later worker or event delivery failure cannot change an HTTP result already sent. Recover accepted turns through message history and existing events; retry delivery by stable identity, never append another accepted turn.

@@ -16,6 +16,12 @@ Payment:
     currency: VND
     qrPayload: example-transfer-reference
     expiresAt: '2026-04-15T09:10:00Z'
+    attemptStatus: active
+    providerLinkId: link-1
+    reservationExpiresAt: '2026-04-15T09:12:00Z'
+    attemptId: attempt-1
+    displayExpiresAt: '2026-04-15T09:09:00Z'
+    paymentExpiresAt: '2026-04-15T09:10:00Z'
 PaymentCod:
   value:
     paymentId: pay-102
@@ -35,12 +41,19 @@ Transaction:
     recordedAt: '2026-04-15T09:00:00Z'
 ProviderEvent:
   value:
-    eventId: evt-20
-    transactionId: txn-120
-    transferReference: ref-101
-    amountMinor: 150000
-    currency: VND
-    receivedByBankAt: '2026-04-15T09:00:00Z'
+    code: '00'
+    desc: success
+    success: true
+    data:
+      orderCode: 204
+      amount: 150000
+      currency: VND
+      reference: example-ref
+      paymentLinkId: example-link
+      accountNumber: '00000000'
+      transactionDateTime: '2026-04-15 16:02:00'
+      code: '00'
+    signature: synthetic-not-a-valid-signature
 Acknowledgement:
   value:
     accepted: true
@@ -59,3 +72,103 @@ TransactionPage:
       size: 20
       totalElements: 1
       totalPages: 1
+ReadInitial:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: issue
+ReadActive:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    qrPayload: example-transfer-reference
+    expiresAt: '2026-04-15T09:10:00Z'
+    attemptStatus: active
+    providerLinkId: link-1
+    reservationExpiresAt: '2026-04-15T09:12:00Z'
+    attemptId: attempt-1
+    displayExpiresAt: '2026-04-15T09:09:00Z'
+    paymentExpiresAt: '2026-04-15T09:10:00Z'
+    recoveryAction: reuse
+ReadExpiredAttempt:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    attemptId: attempt-1
+    attemptStatus: expired
+    recoveryAction: regenerate
+ReadReconciling:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: poll
+ReadPaid:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: paid
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: none
+ReadCancelled:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: cancelled
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: none
+ReadExpiredPayment:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: expired
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: none
+ReadFailed:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: failed
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: none
+ReadIneligible:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: qr
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: none
+ReadCod:
+  value:
+    paymentId: pay-101
+    orderId: ord-204
+    paymentMethod: cod
+    status: pending
+    amountMinor: 150000
+    currency: VND
+    recoveryAction: none

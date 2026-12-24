@@ -3,8 +3,8 @@ stores:
     tags:
     - Stores
     operationId: listSellerStores
-    summary: List stores/branches assigned to the authenticated seller
-    description: Seller only. Returns stores where the authenticated user holds an active store membership. Stores are created by Admin.
+    summary: List stores owned by the authenticated seller
+    description: List stores owned by the authenticated seller.
     responses:
       '200':
         description: Successful response.
@@ -16,13 +16,45 @@ stores:
         $ref: ../../components/responses/errors.yaml#/E401
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
+  post:
+    tags:
+    - Stores
+    operationId: createSellerStore
+    summary: Create an owned store
+    description: Authenticated seller becomes owner immediately. No admin approval. New orders require at least one
+      enabled valid payment method.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/store.yaml#/CreateStoreRequest
+    responses:
+      '201':
+        description: Create an owned store
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/store.yaml#/Store
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
 stores_storeId:
   get:
     tags:
     - Stores
     operationId: getSellerStore
     summary: Read details of an owned store
-    description: Seller only. Returns 404 when the store does not exist or the user lacks active membership.
+    description: Return the owned store or 404.
     parameters:
     - in: path
       name: storeId
@@ -48,7 +80,7 @@ stores_storeId:
     - Stores
     operationId: updateSellerStore
     summary: Update store profile, delivery radius and closure status
-    description: Seller only. Updates profile, publicPolicy, coordinates, delivery fees, deliveryMode or temporarilyClosed flag.
+    description: Update settings of the owned store, including operating hours, visibility and public policy.
     parameters:
     - in: path
       name: storeId
@@ -85,7 +117,8 @@ stores_storeId_opening_hours:
     - Stores
     operationId: replaceStoreOpeningHours
     summary: Replace weekly opening hours for a store
-    description: Seller only. Atomically replaces the store's weekly opening hour slots (ISO days 1..7). Supports multiple shifts per day.
+    description: Seller only. Atomically replaces the store's weekly opening hour slots (ISO days 1..7). Supports multiple
+      shifts per day.
     parameters:
     - in: path
       name: storeId

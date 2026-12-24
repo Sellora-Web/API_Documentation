@@ -1,0 +1,51 @@
+name: Gemini PR review
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+concurrency:
+  group: gemini-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  review:
+    name: Run Gemini reviewer
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Mark head commit pending
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$PR_SHA" -f state=pending -f context='Gemini Code Review' --silent
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Install schema validator
+        run: |
+          python3 -m venv "$RUNNER_TEMP/review-env"
+          "$RUNNER_TEMP/review-env/bin/pip" install jsonschema==4.25.1
+
+      - name: Review changes and comment
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
+        run: '"$RUNNER_TEMP/review-env/bin/python" .github/scripts/gemini_review.py'
+
+      - name: Publish head commit result
+        if: ${{ always() && !cancelled() }}
+        env:
+          RESULT: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$PR_SHA" -f state="$RESULT" -f context='Gemini Code Review' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent

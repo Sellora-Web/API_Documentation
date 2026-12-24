@@ -4,7 +4,8 @@ dashboard:
     - Reports
     operationId: getAdminDashboard
     summary: Read platform-wide admin dashboard metrics
-    description: Admin only. Aggregates users, stores by operational status, total orders, GMV and top stores within the date range.
+    description: Admin only. Aggregates users, stores by operational status, total orders, GMV and top stores within
+      the date range.
     parameters:
     - in: query
       name: from
@@ -50,6 +51,8 @@ export:
         - stores
         - orders
         - revenue
+        - payments
+        - inventory
         example: revenue
     - in: query
       name: from
@@ -73,9 +76,17 @@ export:
             schema:
               type: string
               format: binary
+        headers:
+          Content-Disposition:
+            description: attachment; filename="sellora-{type}-{fromDate}-{toDate}.xlsx"
+            schema:
+              type: string
+              minLength: 1
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
         $ref: ../../components/responses/errors.yaml#/E401
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429

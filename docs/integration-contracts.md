@@ -1,25 +1,15 @@
-# Integration contracts for review
+# Cross-module integration contracts
 
-| Owner | Proposed inputs | Member 3 use |
-|---|---|---|
-| Member 1 | userId, active roles, verified email, store memberships, storeId, public policy and settings | Resolve principal, recipient and seller scope on each request. |
-| Member 1 | storeId, productId, categoryId, published description, availability | Ground AI answers in visible products and current store policy. |
-| Member 2 | orderId, customerId, storeId, sellerId, totalMinor, currency, orderStatus, payable flag | Check ownership and eligibility at payment creation and settlement. Single-store order rule applies: each cart and order belongs to one store only. |
-| Member 2 | authorized order lines and same-store recommendations | Answer order and product questions within session scope. |
+[Order, payment and inventory transitions](lifecycle.md) govern all writers. Member 1 owns sessions, role, store ownership, published catalog and variant inventory. Member 2 owns carts, price acceptance, immutable order snapshots and fulfillment. Member 3 owns payment attempts, merchant credentials, allocation, transaction history, communications and chat. One layered Spring Boot application uses PostgreSQL. These boundaries are logical.
 
-Proposed event envelope carries eventId, occurredAt, orderId and event type. Order events also carry order version and new status. Load trusted current details before delivery. Confirm event names, ordering and ownership with both members.
+Member 2 calls the inventory boundary once for atomic all-line reservation, commit or release. Member 3 consumes trusted order totals and stock state, and coordinates conditional settlement with Member 2. Verify user/store ownership before retrieving data for statistics, AI, notifications or export. A suspended store accepts no new orders; its owner may finish existing ones.
 
-| Event | Internal consumer action |
-|---|---|
-| OrderCreated | Load verified customer address and order lines. Send order confirmation and notify the seller. |
-| OrderStatusChanged / OrderCancelled | Resolve affected customer and seller, create inbox entries and apply preferences for status email. Stop issuing QR codes for cancelled orders. |
-| PaymentConfirmed | Emit once per settled payment. Member 2 decides the order transition. Send customer payment confirmation and issue the invoice or receipt from trusted order and payment details. Receipt issuer and invoice rules are TBD. |
-| DeliveryFailed | Retry transient failures with capped exponential backoff. Record permanent or exhausted failures for operator review. Deduplicate by event, recipient and message purpose. Retry limits are TBD. |
+Record actor, operation, resource, UTC time, correlation ID, before/after state or quantities, reason and outcome for admin account changes, suspension, store/payment configuration, catalog/variant changes, inventory, order transitions, cash collection, verification and abnormal transfers. Restrict audit access and redact credentials, authentication tokens, unnecessary personal data and banking details.
 
-Verify callback signature using the chosen provider's specification. Persist verified event and transaction identifiers scoped by provider. Match reference, destination account, amount and currency against trusted payment data. Deduplicate both callback redelivery and different events reporting the same transfer. Commit settlement and its confirmation event once. Return 503 for temporary acceptance failure so the provider can retry.
+Persist notification intent together with the triggering transition. An internal worker deduplicates by event, recipient and purpose; retrying delivery must never repeat a financial action. See [communications](member-3-integrations.md), [real-time delivery](asynchronous-api.md) and [reporting rules](reporting.md).
 
-QR expiry ends presentation at ten minutes and releases any stock reserved for that unpaid `qr` order. A verified late, mismatched, duplicate-value or cancelled-order transfer goes to reconciliation. Preserve evidence against the original reference, including superseded QR codes. An unmatched transfer stays in the reconciliation queue until identified. A matched payment can enter under_review. Review resolves it to paid or failed under a team-approved allocation/refund policy. Never reopen or fulfill a cancelled order automatically. Distinct extra transfers on an already-paid order require review while the original payment stays paid.
+## Cloudinary product images
 
-Cash on delivery (`cod`) payments start in `pending` status with no QR payload or 10-minute expiry, do not trigger payment webhooks, and reject QR replacement with `422`. A `cod` payment moves to `paid` once delivery cash collection is confirmed (or `failed`/`cancelled` if the order is cancelled or undelivered).
+The owning seller requests createMediaUploadUrl with purpose product_image, storeId, MIME type and declared size. The response supplies the upload URL, signed form fields, asset identifier and expiry. Upload the file directly using multipart POST. Keep the signing secret on the server. Validate actual format, size, store binding and upload result before attachment. Only JPEG, PNG and WebP are advertised by the image contract. The existing image size constraint is separate from the undecided knowledge-document policy.
 
-See [Member 3 integration interfaces](member-3-integrations.md) for email submission, human support and bidirectional Messenger and Zalo delivery.
+Use replaceProductImages with the complete ordered list of authorized image IDs. A new ID replaces an image, moving an ID changes display order and omitting it detaches it. A failed ownership or asset check rejects the whole replacement. Product reads expose imageId, publicUrl and position. Detaching an asset must preserve historical order imagery where needed.

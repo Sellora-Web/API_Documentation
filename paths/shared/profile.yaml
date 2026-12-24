@@ -4,7 +4,7 @@ profile:
     - Users
     operationId: getMyProfile
     summary: Read the authenticated user's profile
-    description: Returns identity, emailVerified status, active roles and active store memberships.
+    description: Return the current principal, verification status and one primary role.
     responses:
       '200':
         description: Successful response.
@@ -82,7 +82,8 @@ addresses:
     - Users
     operationId: createMyAddress
     summary: Save a new delivery address
-    description: Stores coordinates (latitude, longitude) for Haversine delivery radius checks. Setting isDefault clears the previous default atomically.
+    description: Stores coordinates (latitude, longitude) for Haversine delivery radius checks. Setting isDefault clears
+      the previous default atomically.
     requestBody:
       required: true
       content:
@@ -163,7 +164,9 @@ media_presign:
     - Media
     operationId: createMediaUploadUrl
     summary: Request a presigned object-storage upload URL
-    description: Issues a short-lived PUT URL for S3-compatible object storage (Cloudflare R2). Store image purposes require active store membership; otherwise returns 404.
+    description: Authorize a signed Cloudinary multipart upload for the authenticated principal and owned store. Enforce
+      allowed type and configured size before signing and verify the resulting asset before association. Return upload
+      URL and signed form fields; never return the API secret.
     requestBody:
       required: true
       content:
@@ -185,3 +188,5 @@ media_presign:
         $ref: ../../components/responses/errors.yaml#/E404
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
+      '429':
+        $ref: ../../components/responses/errors.yaml#/E429
