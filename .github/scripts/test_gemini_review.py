@@ -70,3 +70,22 @@ class ReviewTests(unittest.TestCase):
                            "+scheme: bearer " + "x" * 20):
             with self.assertRaises(reviewer.ReviewError):
                 reviewer.screen(patch_text + "\n" + credential, diff=True)
+
+    def test_documentation_reference_and_field_name(self):
+        reviewer.screen("+      checksumKey:\n+        writeOnly: true", diff=True)
+        reviewer.screen("+      GEMINI_API_KEY: ${{ secrets.GEMINI_API }}", diff=True)
+
+    def test_credential_after_scheme_still_fails_without_echo(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+        from secrets import token_hex
+
+        fixture = token_hex(20)
+        for line, rule in [("+Authorization: Bearer " + fixture, "bearer"),
+                           ("+token: " + repr(fixture), "credential_assignment")]:
+            output = StringIO()
+            with redirect_stderr(output), self.assertRaises(reviewer.ReviewError) as caught:
+                reviewer.screen("+  scheme: bearer\n-ProviderSignature:\n" + line,
+                                diff=True, source="PR file 2 patch")
+            self.assertIn("PR file 2 patch, rule=" + rule, output.getvalue())
+            self.assertNotIn(fixture, output.getvalue() + str(caught.exception))

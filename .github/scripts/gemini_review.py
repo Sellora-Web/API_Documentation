@@ -39,9 +39,10 @@ SCHEMA = record({
     "limitations": STRINGS, "unreviewed": STRINGS,
 })
 SENSITIVE = re.compile(
-    r"-----BEGIN [\w ]*PRIVATE KEY|(?:gh[pousr]_|github_pat_|AIza|sk_live_|AKIA)[A-Za-z0-9_/-]{12,}"
-    r"|(?:password|passwd|api[_-]?key|secret|token)\s*['\"]?\s*[:=]\s*['\"][^\s'\"$]{6,}"
-    r"|Bearer\s+[A-Za-z0-9._~-]{16,}|[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.I)
+    r"(?P<private_key>-----BEGIN [\w ]*PRIVATE KEY)"
+    r"|(?P<provider_key>(?:gh[pousr]_|github_pat_|AIza|sk_live_|AKIA)[A-Za-z0-9_/-]{12,})"
+    r"|(?P<credential_assignment>(?:password|passwd|api[_-]?key|secret|token)\s*['\"]?\s*[:=]\s*['\"][^\s'\"$]{6,})"
+    r"|(?P<bearer>Bearer\s+[A-Za-z0-9._~-]{16,})|(?P<email>[\w.+-]+@[\w.-]+\.[a-z]{2,})", re.I)
 RESTRICTED = re.compile(r"(?:^|/)(?:\.env(?:\..*)?|credentials(?:\..*)?|id_rsa|id_ed25519)$"
                         r"|\.(?:pem|key|p12|pfx|keystore)$", re.I)
 
@@ -68,14 +69,20 @@ def stage(label):
 
 
 @stage("sensitive-material screening")
-def screen(value, *, diff=False):
+def screen(value, *, diff=False, source="review input"):
     # A complete YAML scheme declaration names an authentication scheme. Its
     # final word is not the start of a credential on the following diff line.
-    scan_text = re.sub(r"(?im)^([ +\-][ \t]*scheme:[ \t]+)bearer(?=[ \t]*\r?$)",
+    scan_text = re.sub(r"(?im)^([ +\-][ \t]*scheme:[ \t]+)bearer(?=[ \t]*\r?\n[+-][A-Za-z_][\w.-]*:[ \t]*\r?$)",
                        r"\1", value) if diff else value
-    if SENSITIVE.search(scan_text) or any(secret and secret in value for secret in
-                                       (os.getenv("GEMINI_API_KEY"), os.getenv("GH_TOKEN"))):
-        raise ReviewError("Sensitive material detected. Review coverage is incomplete.")
+    match = SENSITIVE.search(scan_text)
+    if any(secret and secret in value for secret in
+           (os.getenv("GEMINI_API_KEY"), os.getenv("GH_TOKEN"))):
+        rule = "configured_secret"
+    elif match:
+        rule = match.lastgroup
+    else:
+        return
+    raise ReviewError(f"Sensitive material detected ({source}, rule={rule}). Review coverage is incomplete.")
 
 
 def gate(findings, incomplete):
@@ -106,13 +113,13 @@ def parse(envelope, filename, lines):
     return result
 
 
-def chunks(file):
+def chunks(file, file_number=1):
     name = file["filename"]
     if RESTRICTED.search(name) or RESTRICTED.search(file.get("previous_filename", "")):
         raise ReviewError("A sensitive file requires manual review.")
     patch = file.get("patch", "")
-    screen(name)
-    screen(patch, diff=True)
+    screen(name, source=f"PR file {file_number} name")
+    screen(patch, diff=True, source=f"PR file {file_number} patch")
     rows, size, old, new = [], 0, None, None
     added = removed = 0
     for line in patch.split("\n"):
@@ -211,8 +218,8 @@ def review(pr):
     guidelines = Path("docs/api-guidelines.md").read_text(encoding="utf-8")
     screen(guidelines)
     work = []
-    for file in files:
-        for rows in chunks(file):
+    for file_number, file in enumerate(files, start=1):
+        for rows in chunks(file, file_number):
             work.append((file["filename"], rows))
             if len(work) > 80:
                 raise ReviewError("The diff exceeds the 80-request budget.")
