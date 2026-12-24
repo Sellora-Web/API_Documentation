@@ -49,8 +49,12 @@ class ReviewError(Exception):
     """Only use safe, fixed messages in public reports."""
 
 
-def screen(value):
-    if SENSITIVE.search(value) or any(secret and secret in value for secret in
+def screen(value, *, diff=False):
+    # A complete YAML scheme declaration names an authentication scheme. Its
+    # final word is not the start of a credential on the following diff line.
+    scan_text = re.sub(r"(?im)^([ +\-][ \t]*scheme:[ \t]+)bearer(?=[ \t]*\r?$)",
+                       r"\1", value) if diff else value
+    if SENSITIVE.search(scan_text) or any(secret and secret in value for secret in
                                        (os.getenv("GEMINI_API_KEY"), os.getenv("GH_TOKEN"))):
         raise ReviewError("Sensitive material detected. Review coverage is incomplete.")
 
@@ -87,7 +91,8 @@ def chunks(file):
     if RESTRICTED.search(name) or RESTRICTED.search(file.get("previous_filename", "")):
         raise ReviewError("A sensitive file requires manual review.")
     patch = file.get("patch", "")
-    screen(name + "\n" + patch)
+    screen(name)
+    screen(patch, diff=True)
     rows, size, old, new = [], 0, None, None
     added = removed = 0
     for line in patch.split("\n"):
@@ -206,6 +211,7 @@ def main():
         status, report = review(pr)
     except ReviewError as error:
         status, report = "FAIL", str(error)
+        print(f"Review stopped: {error}", file=sys.stderr)
     except Exception:
         status, report = "FAIL", "Review incomplete. Invalid API response or runner error."
     # Indented plain text neutralizes Markdown, mentions, images and HTML from the model.
