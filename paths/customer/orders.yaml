@@ -128,7 +128,7 @@ orders_orderId_cancel:
         example: ord-204
     - $ref: ../../components/headers/idempotency.yaml#/key
     requestBody:
-      required: false
+      required: true
       content:
         application/json:
           schema:
