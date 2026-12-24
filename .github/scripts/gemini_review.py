@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from functools import wraps
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -49,6 +50,24 @@ class ReviewError(Exception):
     """Only use safe, fixed messages in public reports."""
 
 
+def stage(label):
+    def decorate(function):
+        @wraps(function)
+        def run(*args, **kwargs):
+            try:
+                return function(*args, **kwargs)
+            except Exception as error:
+                if not getattr(error, "_review_logged", False):
+                    detail = str(error) if isinstance(error, ReviewError) else "Operation failed."
+                    cause = error.__cause__ or error
+                    print(f"Stage={label} exception={type(cause).__name__}: {detail}", file=sys.stderr)
+                    error._review_logged = True
+                raise
+        return run
+    return decorate
+
+
+@stage("sensitive-material screening")
 def screen(value, *, diff=False):
     # A complete YAML scheme declaration names an authentication scheme. Its
     # final word is not the start of a credential on the following diff line.
@@ -65,6 +84,7 @@ def gate(findings, incomplete):
     ) else "PASS"
 
 
+@stage("Gemini response validation")
 def parse(envelope, filename, lines):
     candidate, = envelope["candidates"]
     if candidate["finishReason"] != "STOP":
@@ -123,6 +143,20 @@ def chunks(file):
     yield rows
 
 
+def provider_reason(error):
+    # Provider prose may echo request data. Translate only known status codes.
+    reasons = {"INVALID_ARGUMENT": "Invalid request.", "UNAUTHENTICATED": "Authentication failed.",
+               "PERMISSION_DENIED": "Permission denied.", "NOT_FOUND": "Resource unavailable.",
+               "RESOURCE_EXHAUSTED": "Quota or rate limit reached.", "UNAVAILABLE": "Service unavailable.",
+               "INTERNAL": "Internal provider error.", "DEADLINE_EXCEEDED": "Provider timeout."}
+    try:
+        status = json.loads(error.read(8192))["error"]["status"]
+        return reasons.get(status, "Unclassified provider error.")
+    except (ValueError, TypeError, KeyError, OSError):
+        return "Provider details unavailable."
+
+
+@stage("Gemini request")
 def generate(prompt, data):
     model = os.environ["GEMINI_MODEL"]
     if not re.fullmatch(r"gemini-[a-z0-9.-]+", model) or not os.environ.get("GEMINI_API_KEY"):
@@ -140,13 +174,14 @@ def generate(prompt, data):
                 return json.load(response)
         except HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                raise ReviewError(f"Gemini request failed (HTTP {error.code}).") from None
-        except (TimeoutError, URLError):
+                raise ReviewError(f"HTTP {error.code}. {provider_reason(error)}") from error
+        except (TimeoutError, URLError) as error:
             if attempt == 2:
-                raise ReviewError("Gemini request timed out or could not connect.") from None
+                raise ReviewError("Gemini request timed out or could not connect.") from error
         time.sleep(2 ** (attempt + 1))
 
 
+@stage("GitHub API")
 def gh(endpoint, payload=None):
     args = ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{endpoint}"]
     if payload is not None:
@@ -154,10 +189,13 @@ def gh(endpoint, payload=None):
     output = subprocess.run(args, input=json.dumps(payload) if payload else None,
                             capture_output=True, text=True, encoding="utf-8", timeout=45)
     if output.returncode:
-        raise ReviewError("GitHub API request failed.")
+        match = re.search(r"\bHTTP ([1-5][0-9]{2})\b", output.stderr)
+        detail = f"HTTP {match[1]}" if match else "HTTP status unavailable"
+        raise ReviewError(f"GitHub API request failed ({detail}).")
     return json.loads(output.stdout) if output.stdout else None
 
 
+@stage("review preparation and aggregation")
 def review(pr):
     endpoint = f"pulls/{pr['number']}"
     current = gh(endpoint)
@@ -211,7 +249,8 @@ def main():
         status, report = review(pr)
     except ReviewError as error:
         status, report = "FAIL", str(error)
-        print(f"Review stopped: {error}", file=sys.stderr)
+        if not getattr(error, "_review_logged", False):
+            print(f"Stage=PR eligibility exception=ReviewError: {error}", file=sys.stderr)
     except Exception:
         status, report = "FAIL", "Review incomplete. Invalid API response or runner error."
     # Indented plain text neutralizes Markdown, mentions, images and HTML from the model.
@@ -220,9 +259,18 @@ def main():
     if len(body.encode()) > 60000:
         status = "FAIL"
         body = "Gemini Code Review **FAIL**. Report exceeds the comment limit. Split the PR."
-    gh(f"issues/{pr['number']}/comments", {"body": body})
+    try:
+        gh(f"issues/{pr['number']}/comments", {"body": body})
+    except Exception:
+        return 1  # gh already logged a sanitized diagnostic.
+    if status != "PASS":
+        print("Review gate returned FAIL; see the PR comment.", file=sys.stderr)
     return int(status != "PASS")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as error:
+        print(f"Stage=review runner exception={type(error).__name__}", file=sys.stderr)
+        sys.exit(1)

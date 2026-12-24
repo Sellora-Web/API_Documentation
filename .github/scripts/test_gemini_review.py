@@ -45,15 +45,6 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(reviewer.ReviewError):
             list(reviewer.chunks(file))
 
-    def test_bearer_scheme_before_removed_schema_key(self):
-        patch_text = "@@ -1,2 +1 @@\n   scheme: bearer\n-ProviderSignature:"
-        file = dict(filename="schemes.yaml", patch=patch_text, additions=0, deletions=1)
-        self.assertEqual(len(list(reviewer.chunks(file))), 1)
-        for credential in ("+Authorization: Bearer " + "x" * 20,
-                           "+scheme: bearer " + "x" * 20):
-            with self.assertRaises(reviewer.ReviewError):
-                reviewer.screen(patch_text + "\n" + credential, diff=True)
-
     @patch.dict(os.environ, {"GEMINI_API_KEY": "dummy-test-value"})
     def test_secret_blocked_before_submission(self):
         with self.assertRaises(reviewer.ReviewError):
@@ -70,3 +61,12 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(status, "PASS")
         self.assertEqual(json.loads(report)["files"], 1)
         self.assertEqual(generate.call_args.args[1]["rows"], [[1, None, "-old"], [None, 1, "+new"]])
+
+    def test_bearer_scheme_before_removed_schema_key(self):
+        patch_text = "@@ -1,2 +1 @@\n   scheme: bearer\n-ProviderSignature:"
+        file = dict(filename="schemes.yaml", patch=patch_text, additions=0, deletions=1)
+        self.assertEqual(len(list(reviewer.chunks(file))), 1)
+        for credential in ("+Authorization: Bearer " + "x" * 20,
+                           "+scheme: bearer " + "x" * 20):
+            with self.assertRaises(reviewer.ReviewError):
+                reviewer.screen(patch_text + "\n" + credential, diff=True)
